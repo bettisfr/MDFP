@@ -17,12 +17,12 @@ struct solution {
     // General info to be saved
     int total_profit = -1;
     double total_energy = -1;
-    vector<vector<int>> total_flights;
+    vector<vector<int>> total_flights; // number of drones
     vector<int> profits;
     vector<double> energies;
     vector<int> weights;
 
-    double running_time = -1;
+    // double running_time = -1;
 
     friend ostream &operator<<(ostream &os, const solution &out) {
         os << "Total profit=" << out.total_profit << endl;
@@ -39,7 +39,7 @@ struct solution {
 
             i++;
         }
-        os << "Running time: " << out.running_time << endl;
+        // os << "Running time: " << out.running_time << endl;
 
         return os;
     }

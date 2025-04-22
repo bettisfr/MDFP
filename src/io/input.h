@@ -25,15 +25,7 @@ struct input {
     // 0: Default values; 1: From cfg file; 2 From command line
     int experiment = 0;
 
-    // opt_multi - OPT - 0
-    // bin_packing - 1
-    // knapsack - KNA - 2
-    // coloring - COL - 3
-    // greedy_max_profit 4
-    // greedy_max_energy 5
-    // greedy_max_profit/energy - GMP/E - 6
-    // greedy_max_profit_load 7
-    // opt_single - OPTs - 8
+    // opt- OPT - 0
     int algorithm = 0;
 
     // Number or random instances to be performed (when doing plots)
@@ -57,12 +49,6 @@ struct input {
     // Maximum weight for a delivery
     int max_weight = 1;
 
-    // How the solution space is computed
-    // exhaustively 0 (optimal)
-    // knapsack 1 (optimal)
-    // same weight 2 (not optimal)
-    int solution_space = 1;
-
     // Drone's energy drone_battery
     int drone_battery = 5000;
 
@@ -79,7 +65,7 @@ struct input {
     double energy_unit_cost = 200;
 
     // Energy consumption to drop the delivery at the delivery location (assumes 100 seconds at 0.3 kJ/s)
-    double energy_per_delivery = 0;
+    double energy_per_delivery = 0; // At the moment is 0
 };
 
 void print_parameters(const input &);

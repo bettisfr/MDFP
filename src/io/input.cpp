@@ -13,19 +13,8 @@ void print_parameters(const input &par) {
 
     map<int, string> algorithm_str = {
             {0, "OPT (ILP)"},
-            {1, "bin packing"},
-            {2, "knapsack"},
-            {3, "coloring"},
-            {4, "Gmax profit"},
-            {5, "Gmax energy"},
-            {6, "Gmax profit/energy"},
-            {7, "Gmax profit/load"},
-            {8, "Gmax profit+neigh"},
-    };
-
-    map<int, string> solution_space_str = {
-            {0, "Exhaustively"},
-            {1, "Knapsack"},
+            {1, "ALG 1"},
+            {2, "ALG 2"},
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;
@@ -42,7 +31,6 @@ void print_parameters(const input &par) {
     cout << "Energy unit cost per distance=" << par.energy_unit_cost << endl;
     cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
-    cout << "Solution space=" << solution_space_str[par.solution_space] << endl;
     cout << "Iterations=" << par.iterations << endl;
 
     cout << endl << endl;
@@ -68,7 +56,6 @@ void save_parameters(const input &par) {
     file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
     file_cfg << "algorithm=" << par.algorithm << endl;
     file_cfg << "iterations=" << par.iterations << endl;
-    file_cfg << "solution_space=" << par.solution_space << endl;
 
     file_cfg << endl;
 
@@ -124,8 +111,6 @@ input load_parameters(input &par) {
                 par.energy_unit_cost = stod(value);
             } else if (key == "energy_per_delivery") {
                 par.energy_per_delivery = stod(value);
-            } else if (key == "solution_space") {
-                par.solution_space = stoi(value);
             }
         }
     }
@@ -178,8 +163,6 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.energy_unit_cost = stod(argv[i + 1]);
             } else if (arg == "-energy_per_delivery") {
                 par.energy_per_delivery = stod(argv[i + 1]);
-            } else if (arg == "-solution_space") {
-                par.solution_space = stoi(argv[i + 1]);
             } else {
                 cerr << "Unknown option: " << arg << endl;
             }

@@ -9,7 +9,7 @@ void save_output(const input &par, const vector<solution> &results) {
     double total_profit_avg, total_profit_std;
     double total_energy_avg, total_energy_std;
     double total_flights_avg, total_flights_std;
-    double running_time_avg, running_time_std;
+    // double running_time_avg, running_time_std;
 
     // Calculate averages and standard deviations
     if (!results.empty()) {
@@ -22,18 +22,18 @@ void save_output(const input &par, const vector<solution> &results) {
             total_profits.push_back(out.total_profit);
             total_energy.push_back(out.total_energy);
             total_flights.push_back(static_cast<int>(out.total_flights.size()));
-            running_times.push_back(out.running_time);
+            // running_times.push_back(out.running_time);
         }
 
         tie(total_profit_avg, total_profit_std) = util::calculate_avg_std(total_profits);
         tie(total_energy_avg, total_energy_std) = util::calculate_avg_std(total_energy);
         tie(total_flights_avg, total_flights_std) = util::calculate_avg_std(total_flights);
-        tie(running_time_avg, running_time_std) = util::calculate_avg_std(running_times);
+        // tie(running_time_avg, running_time_std) = util::calculate_avg_std(running_times);
     }
 
     if (file.is_open()) {
         file
-                << "seed,num_deliveries,max_len_road,max_interval_len,max_profit,max_weight,drone_battery,drone_load,height,distance,algorithm,solution_space,iterations,energy_unit_cost,energy_per_delivery,total_profit_avg,total_profit_std,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std" //,running_time_avg,running_time_std"
+                << "seed,num_deliveries,max_len_road,max_interval_len,max_profit,max_weight,drone_battery,drone_load,height,distance,algorithm,iterations,energy_unit_cost,energy_per_delivery,total_profit_avg,total_profit_std,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std" //,running_time_avg,running_time_std"
                 << endl;
         file
                 // input
@@ -48,7 +48,6 @@ void save_output(const input &par, const vector<solution> &results) {
                 << par.height << ","
                 << par.distance << ","
                 << par.algorithm << ","
-                << par.solution_space << ","
                 << par.iterations << ","
                 << par.energy_unit_cost << ","
                 << par.energy_per_delivery << ","
