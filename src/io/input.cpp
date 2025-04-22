@@ -21,15 +21,15 @@ void print_parameters(const input &par) {
 
     cout << "Number of deliveries=" << par.num_deliveries << endl;
     cout << "Maximum length of the road=" << par.max_len_road << endl;
-    cout << "Maximum length of an interval=" << par.max_interval_len << endl;
-    cout << "Maximum value for a delivery=" << par.max_profit << endl;
+    // cout << "Maximum length of an interval=" << par.max_interval_len << endl;
+    // cout << "Maximum value for a delivery=" << par.max_profit << endl;
     cout << "Maximum weight for a delivery=" << par.max_weight << endl;
     cout << "Drone's energy battery=" << par.drone_battery << endl;
     cout << "Drone's load capacity=" << par.drone_load << endl;
     cout << "Height of the deliveries=" << par.height << endl;
     cout << "Distance from the road=" << par.distance << endl;
     cout << "Energy unit cost per distance=" << par.energy_unit_cost << endl;
-    cout << "Energy per delivery=" << par.energy_per_delivery << endl;
+    // cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
     cout << "Iterations=" << par.iterations << endl;
 
@@ -42,18 +42,18 @@ void save_parameters(const input &par) {
 
     file_cfg << "log=" << par.log << endl;
     file_cfg << "save=" << par.save << endl;
-    file_cfg << "seed=" << par.seed << endl;
+    // file_cfg << "seed=" << par.seed << par.max_interval_len << endl;
     file_cfg << "num_deliveries=" << par.num_deliveries << endl;
     file_cfg << "max_len_road=" << par.max_len_road << endl;
-    file_cfg << "max_interval_len=" << par.max_interval_len << endl;
-    file_cfg << "max_profit=" << par.max_profit << endl;
+    // file_cfg << "max_interval_len=" << par.max_interval_len << endl;
+    // file_cfg << "max_profit=" << par.max_profit << endl;
     file_cfg << "max_weight=" << par.max_weight << endl;
     file_cfg << "drone_battery=" << par.drone_battery << endl;
     file_cfg << "drone_load=" << par.drone_load << endl;
     file_cfg << "height=" << par.height << endl;
     file_cfg << "distance=" << par.distance << endl;
     file_cfg << "energy_unit_cost=" << par.energy_unit_cost << endl;
-    file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
+    // file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
     file_cfg << "algorithm=" << par.algorithm << endl;
     file_cfg << "iterations=" << par.iterations << endl;
 
@@ -93,11 +93,13 @@ input load_parameters(input &par) {
                 par.iterations = stoi(value);
             } else if (key == "max_len_road") {
                 par.max_len_road = stoi(value);
-            } else if (key == "max_interval_len") {
-                par.max_interval_len = stod(value);
-            } else if (key == "max_profit") {
-                par.max_profit = stoi(value);
-            } else if (key == "max_weight") {
+            } 
+            // else if (key == "max_interval_len") {
+            //     par.max_interval_len = stod(value);
+            // } else if (key == "max_profit") {
+            //     par.max_profit = stoi(value);
+            // } 
+            else if (key == "max_weight") {
                 par.max_weight = stoi(value);
             } else if (key == "drone_battery") {
                 par.drone_battery = stoi(value);
@@ -109,9 +111,10 @@ input load_parameters(input &par) {
                 par.distance = stod(value);
             } else if (key == "energy_unit_cost") {
                 par.energy_unit_cost = stod(value);
-            } else if (key == "energy_per_delivery") {
-                par.energy_per_delivery = stod(value);
-            }
+            } 
+            // else if (key == "energy_per_delivery") {
+            //     par.energy_per_delivery = stod(value);
+            // }
         }
     }
 
@@ -145,11 +148,13 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.iterations = stoi(argv[i + 1]);
             } else if (arg == "-max_len_road") {
                 par.max_len_road = stoi(argv[i + 1]);
-            } else if (arg == "-max_interval_len") {
-                par.max_interval_len = stoi(argv[i + 1]);
-            } else if (arg == "-max_profit") {
-                par.max_profit = stoi(argv[i + 1]);
-            } else if (arg == "-max_weight") {
+            } 
+            // else if (arg == "-max_interval_len") {
+            //     par.max_interval_len = stoi(argv[i + 1]);
+            // } else if (arg == "-max_profit") {
+            //     par.max_profit = stoi(argv[i + 1]);
+            // } 
+            else if (arg == "-max_weight") {
                 par.max_weight = stoi(argv[i + 1]);
             } else if (arg == "-drone_battery") {
                 par.drone_battery = stoi(argv[i + 1]);
@@ -161,9 +166,11 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.distance = stod(argv[i + 1]);
             } else if (arg == "-energy_unit_cost") {
                 par.energy_unit_cost = stod(argv[i + 1]);
-            } else if (arg == "-energy_per_delivery") {
-                par.energy_per_delivery = stod(argv[i + 1]);
-            } else {
+            } 
+            // else if (arg == "-energy_per_delivery") {
+            //     par.energy_per_delivery = stod(argv[i + 1]);
+            // } 
+            else {
                 cerr << "Unknown option: " << arg << endl;
             }
         }

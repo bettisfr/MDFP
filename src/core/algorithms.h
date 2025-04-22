@@ -21,7 +21,7 @@ private:
     solution sol;
 
     vector<function<solution(algorithms &)>> algorithm_functions = {
-            &algorithms::opt, // 0
+            &algorithms::ilp, // 0
             &algorithms::alg1, // 1
             &algorithms::alg2 // 2
     };
@@ -31,7 +31,7 @@ public:
 
     solution run_experiment(int);
 
-    solution opt();
+    solution ilp();
 
     solution alg1();
 

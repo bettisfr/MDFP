@@ -19,7 +19,6 @@ private:
     int num_deliveries;
     vector<double> launches;
     vector<double> rendezvouses;
-    vector<int> profits;
     vector<int> weights;
     vector<double> delivery_points;
 
@@ -31,7 +30,7 @@ private:
     double distance;
     double energy_unit_cost;
     bool unit_weight;
-    double energy_per_delivery;
+    //double energy_per_delivery;
 
 public:
     [[nodiscard]] bool is_unit_weight() const;
@@ -40,11 +39,15 @@ public:
 
     [[nodiscard]] int get_num_deliveries() const;
 
+    [[nodiscard]] double get_height() const;
+
+    [[nodiscard]] double get_distance() const;
+
+    [[nodiscard]] double get_energy_unit_cost() const;
+
     [[nodiscard]] const vector<double> &get_launches() const;
 
     [[nodiscard]] const vector<double> &get_rendezvouses() const;
-
-    [[nodiscard]] const vector<int> &get_profits() const;
 
     [[nodiscard]] const vector<int> &get_weights() const;
 
@@ -57,10 +60,7 @@ public:
     friend ostream &operator<<(ostream &os, const deployment &dep) {
         for (int i = 0; i < dep.num_deliveries; i++) {
             os << i << "-> " << dep.delivery_points[i]
-                 << ": [" << dep.launches[i]
-                 << ", " << dep.rendezvouses[i]
-                 << "], profit=" << dep.profits[i]
-                 << ", weight=" << dep.weights[i] << endl;
+                << ", weight=" << dep.weights[i] << endl;
         }
 
         return os;

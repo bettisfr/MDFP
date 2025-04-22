@@ -35,25 +35,19 @@ struct input {
     string exp_name = "default";
 
     // Number of deliveries
-    int num_deliveries = 30;
+    int num_deliveries = 10;
 
     // Maximum length of the road
     int max_len_road = 100;
 
-    // Maximum length of an interval
-    double max_interval_len = 15;
-
-    // Maximum value for a delivery
-    int max_profit = 10;
-
     // Maximum weight for a delivery
-    int max_weight = 1;
+    int max_weight = 5;
 
     // Drone's energy drone_battery
     int drone_battery = 5000;
 
     // Drone's drone_load capacity
-    int drone_load = 10;
+    int drone_load = 5;
 
     // Height of the deliveries
     double height = 0.5;
@@ -63,9 +57,6 @@ struct input {
 
     // Energy consumption of a drone per distance
     double energy_unit_cost = 200;
-
-    // Energy consumption to drop the delivery at the delivery location (assumes 100 seconds at 0.3 kJ/s)
-    double energy_per_delivery = 0; // At the moment is 0
 };
 
 void print_parameters(const input &);

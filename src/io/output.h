@@ -15,17 +15,17 @@ using namespace std;
 
 struct solution {
     // General info to be saved
-    int total_profit = -1;
+    // int total_profit = -1;
     double total_energy = -1;
     vector<vector<int>> total_flights; // number of drones
-    vector<int> profits;
+    // vector<int> profits;
     vector<double> energies;
     vector<int> weights;
 
     // double running_time = -1;
 
     friend ostream &operator<<(ostream &os, const solution &out) {
-        os << "Total profit=" << out.total_profit << endl;
+        // os << "Total profit=" << out.total_profit << endl;
         os << "Total energy=" << out.total_energy << endl;
         os << "Total flights=" << out.total_flights.size() << endl;
         int i = 0;
@@ -34,7 +34,8 @@ struct solution {
             for (auto e: s) {
                 os << "[" << e << "] ";
             }
-            os << "profit=" << out.profits[i] << ", energy=" << out.energies[i] << ", weight=" << out.weights[i]
+            //os << "profit=" << out.profits[i] << ", energy=" << out.energies[i] << ", weight=" << out.weights[i]
+            os <<"energy=" << out.energies[i] << ", weight=" << out.weights[i]
                << endl;
 
             i++;
