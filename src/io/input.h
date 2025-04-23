@@ -28,7 +28,8 @@ struct input {
     // opt- OPT - 0
     // energy_next_load - 1
     // load_next_energy - 2
-    int algorithm = 0;
+    // bin_cover - 3
+    int algorithm = 3;
 
     // Number or random instances to be performed (when doing plots)
     int iterations = 1;

@@ -15,6 +15,7 @@ void print_parameters(const input &par) {
             {0, "OPT (ILP)"},
             {1, "energy_next_load"},
             {2, "load_next_energy"},
+            {3, "bin_cover"}, 
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;

@@ -19,7 +19,7 @@ solution algorithms::run_experiment(int algorithm) {
     int index = algorithm;
     solution out;
 
-    if (index >= 0 && index <= 2) {
+    if (index >= 0 && index <= 3) {
         out = algorithm_functions[index](*this);
     } else {
         cerr << "Invalid algorithm index." << endl;
@@ -285,5 +285,32 @@ solution algorithms::load_next_energy() {
     sol.energies = costs;
     sol.weights = loads;
     sol.total_flights = flights;
+    return sol;
+}
+
+
+solution algorithms::bin_cover() {
+    vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights();
+    // for (auto f: energy_feasible_flights){
+    //     for (int i : f){
+    //         cout << i << "   " ;
+    //     }
+    //     cout << endl;
+    // }
+    
+    vector<vector<int>> flights;
+    for (auto m : energy_feasible_flights){
+        vector<vector<int>> bins = split_using_energy(m);
+        for (auto b:bins){
+            flights.push_back(b);
+        }
+    }
+
+    // TODOOOOO
+    // implement the alg for set cover
+    
+
+
+    solution sol;
     return sol;
 }

@@ -37,6 +37,8 @@ public:
 
     explicit deployment(const input &);
 
+    [[nodiscard]]vector<vector<int>> compute_energy_feasible_flights();
+
     [[nodiscard]] vector<int> get_all_ids() const;
 
     [[nodiscard]] int compute_load(const vector<int>&);

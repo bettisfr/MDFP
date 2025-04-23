@@ -45,6 +45,42 @@ deployment::deployment(const input &par) {
 }
 
 
+vector<vector<int>> deployment::compute_energy_feasible_flights(){
+    // sort deliverixe base on x
+    vector<pair<double, int>> delivery_point_id;
+    for (int i = 0; i < num_deliveries; i++){
+        delivery_point_id.push_back(make_pair(delivery_points[i], i));
+    }
+
+    vector<int> ids;
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        ids.push_back(get<1>(del_id));
+    }
+
+    double available_energy = compute_remaining_energy();
+    vector<vector<int>> flights;
+
+    for (int i = 0; i < ids.size(); i++){
+        vector<int> m;
+        m.push_back(ids[i]);
+        flights.push_back(m);
+        double used_energy = 0;
+        for (int j = i+1; j < ids.size(); j++){
+            double energy = (delivery_points[ids[j]] - delivery_points[ids[i]]) * energy_unit_cost;
+            if (energy + used_energy <= available_energy){
+                m.push_back(ids[j]);
+                flights.push_back(m);
+                used_energy += energy;
+            } else {
+                break;
+            }  
+        }
+    }
+
+    return flights;
+}
+
 double deployment::compute_remaining_energy() const {
     return drone_battery - (2 * energy_unit_cost * sqrt(height * height + distance * distance));
 }

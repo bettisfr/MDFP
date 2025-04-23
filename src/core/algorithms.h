@@ -23,7 +23,8 @@ private:
     vector<function<solution(algorithms &)>> algorithm_functions = {
             &algorithms::ilp, // 0
             &algorithms::energy_next_load, // 1
-            &algorithms::load_next_energy // 2
+            &algorithms::load_next_energy, // 2
+            &algorithms::bin_cover, // 3
     };
 
 public:
@@ -40,6 +41,8 @@ public:
     solution energy_next_load();
 
     solution load_next_energy();
+    
+    solution bin_cover();
 };
 
 #endif //ALGORITHMS_H
