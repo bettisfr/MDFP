@@ -44,6 +44,45 @@ deployment::deployment(const input &par) {
     }
 }
 
+
+double deployment::compute_remaining_energy() const {
+    return drone_battery - (2 * energy_unit_cost * sqrt(height * height + distance * distance));
+}
+
+vector<int> deployment::get_all_ids() const {
+    vector<int> ids;
+    for (int i = 0; i < num_deliveries; i++){
+        ids.push_back(i);
+    }
+    
+    return ids;
+}
+
+int deployment::compute_load(const vector<int> &delivery_ids) {
+    int load = 0;
+    for (auto id: delivery_ids) {
+        load += weights[id];
+    }
+
+    return load;
+}
+
+double deployment::compute_energy(const vector<int> &delivery_ids) {
+    vector<double> delivery_locations;
+    for (auto i : delivery_ids){
+        delivery_locations.push_back(delivery_points[i]);
+    }
+
+    sort(delivery_locations.begin(), delivery_locations.end());
+    double leftmost = delivery_locations[0];
+    double rightmost = delivery_locations[delivery_locations.size()-1];
+    double energy_flying = (rightmost - leftmost) * energy_unit_cost; 
+
+    double extra_energy = 2 * energy_unit_cost * sqrt(height * height + distance * distance);
+
+    return energy_flying + extra_energy;
+}
+
 int deployment::get_num_deliveries() const {
     return num_deliveries;
 }

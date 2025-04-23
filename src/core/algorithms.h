@@ -22,20 +22,24 @@ private:
 
     vector<function<solution(algorithms &)>> algorithm_functions = {
             &algorithms::ilp, // 0
-            &algorithms::alg1, // 1
-            &algorithms::alg2 // 2
+            &algorithms::energy_next_load, // 1
+            &algorithms::load_next_energy // 2
     };
 
 public:
     explicit algorithms(const deployment&);
 
+    vector<vector<int>> split_using_energy(vector<int>);
+
+    vector<vector<int>> split_using_load(vector<int>);
+
     solution run_experiment(int);
 
     solution ilp();
 
-    solution alg1();
+    solution energy_next_load();
 
-    solution alg2();
+    solution load_next_energy();
 };
 
 #endif //ALGORITHMS_H

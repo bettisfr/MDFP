@@ -13,8 +13,8 @@ void print_parameters(const input &par) {
 
     map<int, string> algorithm_str = {
             {0, "OPT (ILP)"},
-            {1, "ALG 1"},
-            {2, "ALG 2"},
+            {1, "energy_next_load"},
+            {2, "load_next_energy"},
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;

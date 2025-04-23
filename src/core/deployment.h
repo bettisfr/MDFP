@@ -37,6 +37,14 @@ public:
 
     explicit deployment(const input &);
 
+    [[nodiscard]] vector<int> get_all_ids() const;
+
+    [[nodiscard]] int compute_load(const vector<int>&);
+
+    [[nodiscard]] double compute_energy(const vector<int> &delivery_ids);
+
+    [[nodiscard]] double compute_remaining_energy() const;
+
     [[nodiscard]] int get_num_deliveries() const;
 
     [[nodiscard]] double get_height() const;

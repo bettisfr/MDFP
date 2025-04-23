@@ -26,7 +26,7 @@ struct solution {
 
     friend ostream &operator<<(ostream &os, const solution &out) {
         // os << "Total profit=" << out.total_profit << endl;
-        os << "Total energy=" << out.total_energy << endl;
+        // os << "Total energy=" << out.total_energy << endl;
         os << "Total flights=" << out.total_flights.size() << endl;
         int i = 0;
         for (const auto &s: out.total_flights) {
