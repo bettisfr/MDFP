@@ -44,6 +44,118 @@ deployment::deployment(const input &par) {
     }
 }
 
+// bin-packing with the load (next-fit)
+vector<vector<int>> deployment::split_using_load(vector<int>delivery_ids){
+    // sort delivery_ids based on x-coordinates of deliveries
+    vector<pair<double, int>> delivery_point_id;
+    for (auto i: delivery_ids){
+        delivery_point_id.push_back(make_pair(delivery_points[i], i));
+    }
+
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    vector<vector<int>> flights;
+    
+    vector<int> m;
+    m.push_back(delivery_ids[0]);
+    int used_load = weights[delivery_ids[0]];
+
+    for (int i = 1; i < delivery_ids.size(); i++){
+        if (weights[delivery_ids[i]] + used_load <= drone_load){
+            m.push_back(delivery_ids[i]);
+            used_load += weights[delivery_ids[i]];
+        } else {
+            flights.push_back(m);
+            m.clear();
+            m.push_back(delivery_ids[i]);
+            used_load = weights[delivery_ids[i]];
+        }
+    }
+    flights.push_back(m);
+
+    return flights;
+}
+
+// splits the deliveries based on available energy
+vector<vector<int>> deployment::split_using_energy(vector<int>delivery_ids){
+    // sort delivery_ids based on x-coordinates of deliveries
+    vector<pair<double, int>> delivery_point_id;
+    for (auto i: delivery_ids){
+        delivery_point_id.push_back(make_pair(delivery_points[i], i));
+    }
+
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    double available_energy = compute_remaining_energy();
+    vector<vector<int>> flights;
+    
+    vector<int> m;
+    m.push_back(delivery_ids[0]);
+    double used_energy = 0;
+    for (int i = 1; i < delivery_ids.size(); i++){
+        double energy = (delivery_points[delivery_ids[i]] - delivery_points[delivery_ids[i-1]]) * energy_unit_cost;
+        if (energy + used_energy <= available_energy){
+            m.push_back(delivery_ids[i]);
+            used_energy += energy;
+        } else {
+            flights.push_back(m);
+            m.clear();
+            m.push_back(delivery_ids[i]);
+            used_energy = 0;
+        }
+    }
+    flights.push_back(m);
+
+    return flights;
+}
+
+vector<int> deployment::greedy_set_cover(vector<vector<int>> subsets, vector<int> universe){
+    vector<vector<int>> subsets_temp;
+    for (auto f:subsets){
+        sort(f.begin(), f.end());
+        subsets_temp.push_back(f);
+    }
+    subsets = subsets_temp;
+    
+    vector<int> covered;
+    vector<int> selectedIds;
+
+    while (covered != universe) {
+        int bestId = -1;
+        int maxCover = 0;
+
+        for (int i = 0; i < subsets.size(); i++) {
+            vector<int> temp;
+            set_difference(subsets[i].begin(), subsets[i].end(),
+                           covered.begin(), covered.end(),
+                           inserter(temp, temp.begin()));
+
+            if (temp.size() > maxCover) {
+                maxCover = temp.size();
+                bestId = i;
+            }
+        }
+
+        selectedIds.push_back(bestId);
+        for (auto u : subsets[bestId]){
+            if (find(covered.begin(), covered.end(), u) == covered.end()) {
+                covered.push_back(u);
+            }
+        }
+        sort(covered.begin(), covered.end());
+    }
+
+    return selectedIds;
+}
+
 
 vector<vector<int>> deployment::compute_energy_feasible_flights(){
     // sort deliverixe base on x
@@ -90,7 +202,6 @@ vector<int> deployment::get_all_ids() const {
     for (int i = 0; i < num_deliveries; i++){
         ids.push_back(i);
     }
-    
     return ids;
 }
 
@@ -99,7 +210,6 @@ int deployment::compute_load(const vector<int> &delivery_ids) {
     for (auto id: delivery_ids) {
         load += weights[id];
     }
-
     return load;
 }
 

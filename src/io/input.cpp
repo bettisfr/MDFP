@@ -16,7 +16,7 @@ void print_parameters(const input &par) {
             {1, "energy_next_load"},
             {2, "load_next_energy"},
             {3, "bin_cover"},  
-            {3, "bin_cover_mission"},
+            {4, "bin_cover_mission"},
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;

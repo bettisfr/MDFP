@@ -31,14 +31,13 @@ solution algorithms::run_experiment(int algorithm) {
 
 solution algorithms::ilp() {
     vector<double> delivery_points = dep.get_delivery_points();
-    vector<double> launches = dep.get_launches();
-    vector<double> rendezvouses = dep.get_rendezvouses();
+    // vector<double> launches = dep.get_launches();
+    // vector<double> rendezvouses = dep.get_rendezvouses();
     vector<int> weights = dep.get_weights();
     int num_deliveries = dep.get_num_deliveries();
     int num_drones = num_deliveries;
     int drone_load = dep.get_drone_load();
     int drone_battery = dep.get_drone_battery();
-    // int N = num_deliveries;
     double energy_unit_cost = dep.get_energy_unit_cost();
     double available_energy = dep.compute_remaining_energy();
 
@@ -84,6 +83,16 @@ solution algorithms::ilp() {
             model.addConstr(delivery_is_served == 1);
         }
 
+        // constr (3)
+        GRBLinExpr sum_lr;
+        for (int j = 0; j < num_drones; j++){
+            sum_lr = 0;
+            for (int i = 0; i < num_deliveries; i++){
+                sum_lr += x[i][j];
+            }
+            model.addConstr(sum_lr <= num_deliveries * y[j]);   
+        }
+
         // constr (4)
         GRBLinExpr sum_weight;
         for (int j = 0; j < num_drones; j++){
@@ -94,19 +103,11 @@ solution algorithms::ilp() {
             model.addConstr(sum_weight <= drone_load * y[j]);   
         }
 
-        GRBLinExpr sum_lr;
-        for (int j = 0; j < num_drones; j++){
-            sum_lr = 0;
-            for (int i = 0; i < num_deliveries; i++){
-                sum_lr += x[i][j];
-            }
-            model.addConstr(sum_lr <= num_deliveries * y[j]);   
-        }
-
+        // constr (5)
         for (int j = 0; j < num_drones; j++){
             for (int l = 0; l < num_deliveries; l++){
                 for (int r = 0; r < num_deliveries; r++){
-                    model.addQConstr(energy_unit_cost * x[l][j] * x[r][j] * (abs(launches[l]-rendezvouses[r])) <= available_energy * y[j]);
+                    model.addQConstr(energy_unit_cost * x[l][j] * x[r][j] * (abs(delivery_points[l]-delivery_points[r])) <= available_energy * y[j]);
                 }
             }
         }
@@ -156,11 +157,11 @@ solution algorithms::ilp() {
 }
 
 solution algorithms::energy_next_load() {
-    vector<vector<int>> flights_energy = split_using_energy(dep.get_all_ids());
+    vector<vector<int>> flights_energy = dep.split_using_energy(dep.get_all_ids());
 
     vector<vector<int>> flights;
     for (auto m:flights_energy){
-        vector<vector<int>> bins = split_using_load(m);
+        vector<vector<int>> bins = dep.split_using_load(m);
         for (auto b:bins){
             flights.push_back(b);
         }
@@ -182,11 +183,11 @@ solution algorithms::energy_next_load() {
 }
 
 solution algorithms::load_next_energy() {
-    vector<vector<int>> flights_load = split_using_load(dep.get_all_ids());
+    vector<vector<int>> flights_load = dep.split_using_load(dep.get_all_ids());
 
     vector<vector<int>> flights;
     for (auto m:flights_load){
-        vector<vector<int>> bins = split_using_energy(m);
+        vector<vector<int>> bins = dep.split_using_energy(m);
         for (auto b:bins){
             flights.push_back(b);
         }
@@ -212,13 +213,13 @@ solution algorithms::bin_cover() {
     
     vector<vector<int>> all_flights;
     for (auto m : energy_feasible_flights){
-        vector<vector<int>> bins = split_using_load(m);
+        vector<vector<int>> bins = dep.split_using_load(m);
         for (auto b:bins){  
             all_flights.push_back(b);
         }
     }
 
-    vector<int> ids = greedy_set_cover(all_flights, dep.get_all_ids());
+    vector<int> ids = dep.greedy_set_cover(all_flights, dep.get_all_ids());
     
     vector<vector<int>> flights;
     for (int id: ids){
@@ -247,7 +248,7 @@ solution algorithms::bin_cover_mission() {
     vector<vector<int>> flights_set_cover;
 
     for (auto m : energy_feasible_flights){
-        vector<vector<int>> bins = split_using_load(m);
+        vector<vector<int>> bins = dep.split_using_load(m);
         all_flights.push_back(bins);
 
         set<int> uniqueSet;
@@ -257,7 +258,7 @@ solution algorithms::bin_cover_mission() {
         flights_set_cover.push_back(vector<int>(uniqueSet.begin(), uniqueSet.end()));
     }
 
-    vector<int> ids = greedy_set_cover(flights_set_cover, dep.get_all_ids());
+    vector<int> ids = dep.greedy_set_cover(flights_set_cover, dep.get_all_ids());
     
     vector<vector<int>> final_flights;
     for (int id : ids){
@@ -281,123 +282,3 @@ solution algorithms::bin_cover_mission() {
     return sol;
 }
 
-
-//////////////// functions used inside the algorihms
-// splits the deliveries based on available energy
-vector<vector<int>> algorithms::split_using_energy(vector<int>delivery_ids){
-    // sort delivery_ids based on x-coordinates of deliveries
-    vector<double> delivery_points = dep.get_delivery_points();
-
-    vector<pair<double, int>> delivery_point_id;
-    for (auto i: delivery_ids){
-        delivery_point_id.push_back(make_pair(delivery_points[i], i));
-    }
-
-    delivery_ids.clear();
-    sort(delivery_point_id.begin(), delivery_point_id.end());
-    for (auto del_id: delivery_point_id){
-        delivery_ids.push_back(get<1>(del_id));
-    }
-
-    double available_energy = dep.compute_remaining_energy();
-    double energy_unit_cost = dep.get_energy_unit_cost();
-    vector<vector<int>> flights;
-    
-    vector<int> m;
-    m.push_back(delivery_ids[0]);
-    double used_energy = 0;
-    for (int i = 1; i < delivery_ids.size(); i++){
-        double energy = (delivery_points[delivery_ids[i]] - delivery_points[delivery_ids[i-1]]) * energy_unit_cost;
-        if (energy + used_energy <= available_energy){
-            m.push_back(delivery_ids[i]);
-            used_energy += energy;
-        } else {
-            flights.push_back(m);
-            m.clear();
-            m.push_back(delivery_ids[i]);
-            used_energy = 0;
-        }
-    }
-    flights.push_back(m);
-
-    return flights;
-}
-
-// bin-packing with the load (next-fit)
-vector<vector<int>> algorithms::split_using_load(vector<int>delivery_ids){
-     // sort delivery_ids based on x-coordinates of deliveries
-    vector<double> delivery_points = dep.get_delivery_points();
-
-    vector<pair<double, int>> delivery_point_id;
-    for (auto i: delivery_ids){
-        delivery_point_id.push_back(make_pair(delivery_points[i], i));
-    }
-
-    delivery_ids.clear();
-    sort(delivery_point_id.begin(), delivery_point_id.end());
-    for (auto del_id: delivery_point_id){
-        delivery_ids.push_back(get<1>(del_id));
-    }
-
-    vector<int> weights = dep.get_weights();
-    int drone_load = dep.get_drone_load();
-    vector<vector<int>> flights;
-    
-    vector<int> m;
-    m.push_back(delivery_ids[0]);
-    int used_load = weights[delivery_ids[0]];
-
-    for (int i = 1; i < delivery_ids.size(); i++){
-        if (weights[delivery_ids[i]] + used_load <= drone_load){
-            m.push_back(delivery_ids[i]);
-            used_load += weights[delivery_ids[i]];
-        } else {
-            flights.push_back(m);
-            m.clear();
-            m.push_back(delivery_ids[i]);
-            used_load = weights[delivery_ids[i]];
-        }
-    }
-    flights.push_back(m);
-
-    return flights;
-}
-
-vector<int> algorithms::greedy_set_cover(vector<vector<int>> subsets, vector<int> universe){
-    vector<vector<int>> subsets_temp;
-    for (auto f:subsets){
-        sort(f.begin(), f.end());
-        subsets_temp.push_back(f);
-    }
-    subsets = subsets_temp;
-    
-    vector<int> covered;
-    vector<int> selectedIds;
-
-    while (covered != universe) {
-        int bestId = -1;
-        int maxCover = 0;
-
-        for (int i = 0; i < subsets.size(); i++) {
-            vector<int> temp;
-            set_difference(subsets[i].begin(), subsets[i].end(),
-                           covered.begin(), covered.end(),
-                           inserter(temp, temp.begin()));
-
-            if (temp.size() > maxCover) {
-                maxCover = temp.size();
-                bestId = i;
-            }
-        }
-
-        selectedIds.push_back(bestId);
-        for (auto u : subsets[bestId]){
-            if (find(covered.begin(), covered.end(), u) == covered.end()) {
-                covered.push_back(u);
-            }
-        }
-        sort(covered.begin(), covered.end());
-    }
-
-    return selectedIds;
-}

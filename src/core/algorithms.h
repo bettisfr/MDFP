@@ -29,13 +29,7 @@ private:
     };
 
 public:
-    explicit algorithms(const deployment&);
-
-    vector<int> greedy_set_cover(vector<vector<int>>, vector<int>);
-
-    vector<vector<int>> split_using_energy(vector<int>);
-
-    vector<vector<int>> split_using_load(vector<int>);
+    explicit algorithms(const deployment&);    
 
     solution run_experiment(int);
 

@@ -37,13 +37,19 @@ public:
 
     explicit deployment(const input &);
 
-    [[nodiscard]]vector<vector<int>> compute_energy_feasible_flights();
+    [[nodiscard]] vector<int> greedy_set_cover(vector<vector<int>>, vector<int>);
+
+    [[nodiscard]] vector<vector<int>> split_using_load(vector<int>);
+
+    [[nodiscard]] vector<vector<int>> split_using_energy(vector<int>);
+    
+    [[nodiscard]] vector<vector<int>> compute_energy_feasible_flights();
 
     [[nodiscard]] vector<int> get_all_ids() const;
 
     [[nodiscard]] int compute_load(const vector<int>&);
 
-    [[nodiscard]] double compute_energy(const vector<int> &delivery_ids);
+    [[nodiscard]] double compute_energy(const vector<int> &);
 
     [[nodiscard]] double compute_remaining_energy() const;
 
