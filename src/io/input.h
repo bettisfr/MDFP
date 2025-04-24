@@ -20,7 +20,7 @@ struct input {
     int save = 0;
 
     // Application parameters
-    int seed = 79;
+    int seed = 1;
 
     // 0: Default values; 1: From cfg file; 2 From command line
     int experiment = 0;
@@ -29,7 +29,8 @@ struct input {
     // energy_next_load - 1
     // load_next_energy - 2
     // bin_cover - 3
-    int algorithm = 3;
+    // bin_cover_mission - 4
+    int algorithm = 0;
 
     // Number or random instances to be performed (when doing plots)
     int iterations = 1;
@@ -38,7 +39,7 @@ struct input {
     string exp_name = "default";
 
     // Number of deliveries
-    int num_deliveries = 20;
+    int num_deliveries = 40;
 
     // Maximum length of the road
     int max_len_road = 100;
@@ -50,7 +51,7 @@ struct input {
     int drone_battery = 5000;
 
     // Drone's drone_load capacity
-    int drone_load = 5;
+    int drone_load = 7;
 
     // Height of the deliveries
     double height = 0.5;

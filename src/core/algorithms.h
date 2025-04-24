@@ -24,11 +24,14 @@ private:
             &algorithms::ilp, // 0
             &algorithms::energy_next_load, // 1
             &algorithms::load_next_energy, // 2
-            &algorithms::bin_cover, // 3
+            &algorithms::bin_cover, // 3 
+            &algorithms::bin_cover_mission // 4
     };
 
 public:
     explicit algorithms(const deployment&);
+
+    vector<int> greedy_set_cover(vector<vector<int>>, vector<int>);
 
     vector<vector<int>> split_using_energy(vector<int>);
 
@@ -43,6 +46,8 @@ public:
     solution load_next_energy();
     
     solution bin_cover();
+    
+    solution bin_cover_mission();
 };
 
 #endif //ALGORITHMS_H
