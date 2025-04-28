@@ -19,10 +19,10 @@ final_df.to_csv('all.csv')
 #exit(1)
 
 # Parameter vectors
-NUM_DELIVERIES_VEC = [20, 40, 60]
-MAX_WEIGHT_VEC = [3]
-DRONE_LOAD_VEC = [5]
-DRONE_BATTERY_VEC = [3000]
+NUM_DELIVERIES_VEC = [10, 20, 50, 100]
+MAX_WEIGHT_VEC = [5]
+DRONE_LOAD_VEC = [5, 10]
+DRONE_BATTERY_VEC = [3000, 5000]
 ALGORITHMS = [0, 1, 2, 3, 4]
 
 algorithm_str = {
@@ -80,8 +80,8 @@ for metric_avg, metric_std, metric_label in metrics:
     for max_weight in MAX_WEIGHT_VEC:
         for drone_load in DRONE_LOAD_VEC:
             for drone_battery in DRONE_BATTERY_VEC:
-                #if subplot_idx >= len(axes):
-                #    break
+                if subplot_idx >= len(axes):
+                   break
 
                 ax = axes[subplot_idx]
                 subplot_idx += 1
