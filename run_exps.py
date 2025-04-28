@@ -8,7 +8,7 @@ BIN_FILE = 'atmos'
 os.makedirs('output', exist_ok=True)
 
 # Parameter vectors
-NUM_DELIVERIES_VEC = [80]
+NUM_DELIVERIES_VEC = [10]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [10]
 DRONE_BATTERY_VEC = [3000] #, 5000]
