@@ -1,4 +1,7 @@
 cmake-*
 .idea
 .vscode
+.DS_Store
+build
+src/.DS_Store
 
