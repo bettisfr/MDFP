@@ -65,7 +65,7 @@ void run_experiment(input &par) {
         }
 
         // Print iteration number on the same line
-        cout << "\nIteration: " << (i + 1) << "/" << par.iterations << endl;
+        cout << "Iteration: " << (i + 1) << "/" << par.iterations << endl;
 
         algorithms alg(dep);
 

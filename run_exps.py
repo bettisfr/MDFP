@@ -2,16 +2,16 @@ import subprocess
 import os
 
 # Parameters
-BUILD_DIR = 'build'
+BUILD_DIR = 'cmake-build-release'
 BIN_FILE = 'atmos'
 
 os.makedirs('output', exist_ok=True)
 
 # Parameter vectors
-NUM_DELIVERIES_VEC = [10]
+NUM_DELIVERIES_VEC = [10, 20, 50, 100]
 MAX_WEIGHT_VEC = [5]
-DRONE_LOAD_VEC = [10]
-DRONE_BATTERY_VEC = [3000] #, 5000]
+DRONE_LOAD_VEC = [5, 10]
+DRONE_BATTERY_VEC = [3000, 5000]
 ALGORITHMS = [0, 1, 2, 3, 4]
 
 # Default parameter values
