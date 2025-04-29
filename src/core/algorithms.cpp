@@ -46,7 +46,7 @@ solution algorithms::ilp() {
     try {
         GRBEnv env = GRBEnv(true);
         // env.set("LogFile", "mip1.log");
-        // env.set("OutputFlag", "0");
+        env.set("OutputFlag", "0");
 
         int max_threads = static_cast<int>(thread::hardware_concurrency());
         env.set(GRB_IntParam_Threads, max_threads);
@@ -55,7 +55,7 @@ solution algorithms::ilp() {
         GRBModel model = GRBModel(env);
 
         // Disable log output
-        // model.set(GRB_IntParam_OutputFlag, 0);
+        model.set(GRB_IntParam_OutputFlag, 0);
 
         // Variables for drones
         GRBVar y[num_deliveries];
