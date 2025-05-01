@@ -31,8 +31,6 @@ solution algorithms::run_experiment(int algorithm) {
 
 solution algorithms::ilp() {
     vector<double> delivery_points = dep.get_delivery_points();
-    // vector<double> launches = dep.get_launches();
-    // vector<double> rendezvouses = dep.get_rendezvouses();
     vector<int> weights = dep.get_weights();
     int num_deliveries = dep.get_num_deliveries();
     int num_drones = num_deliveries;
@@ -46,7 +44,7 @@ solution algorithms::ilp() {
     try {
         GRBEnv env = GRBEnv(true);
         // env.set("LogFile", "mip1.log");
-        // env.set("OutputFlag", "0");
+        env.set("OutputFlag", "0");
 
         int max_threads = static_cast<int>(thread::hardware_concurrency());
         env.set(GRB_IntParam_Threads, max_threads);
@@ -55,7 +53,7 @@ solution algorithms::ilp() {
         GRBModel model = GRBModel(env);
 
         // Disable log output
-        // model.set(GRB_IntParam_OutputFlag, 0);
+        model.set(GRB_IntParam_OutputFlag, 0);
 
         // Variables for drones
         GRBVar y[num_deliveries];
@@ -70,6 +68,17 @@ solution algorithms::ilp() {
                 x[i][j] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY);
             }
         }
+
+        // Variables: if locations i, k used by drone j to perform deliveries
+        vector<vector<vector<GRBVar>>> h(num_drones, vector<vector<GRBVar>>(delivery_points.size(), vector<GRBVar>(delivery_points.size())));
+        for (int j = 0; j < num_drones; j++) {
+            for (int i = 0; i < delivery_points.size(); i++){
+                for (int k = 0; k < delivery_points.size(); k++){
+                    h[j][i][k] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY);
+                }
+            }
+        }
+
 
         model.update();
 
@@ -104,13 +113,49 @@ solution algorithms::ilp() {
         }
 
         // constr (5)
+        ////////////////////////
+        // for (int j = 0; j < num_drones; j++){
+        //     for (int i = 0; i < num_deliveries; i++){
+        //         for (int k = 0; k < num_deliveries; k++){
+        //             model.addQConstr(energy_unit_cost * x[i][j] * x[k][j] * (abs(delivery_points[i]-delivery_points[k])) <= available_energy * y[j]);
+        //         }
+        //     }
+        // }
+        ///////////////////////
+        ////////////////////// new
         for (int j = 0; j < num_drones; j++){
-            for (int l = 0; l < num_deliveries; l++){
-                for (int r = 0; r < num_deliveries; r++){
-                    model.addQConstr(energy_unit_cost * x[l][j] * x[r][j] * (abs(delivery_points[l]-delivery_points[r])) <= available_energy * y[j]);
+            for (int i = 0; i < delivery_points.size(); i++) {
+                for (int k = 0; k < delivery_points.size(); k++){
+                    model.addConstr(h[j][i][k] <= x[i][j]);
+                    model.addConstr(h[j][i][k] <= x[k][j]);
                 }
             }
         }
+
+        // for (int j = 0; j < num_drones; j++){
+        //     for (int i = 0; i < delivery_points.size(); i++) {
+        //         for (int k = 0; k < delivery_points.size(); k++){
+        //             model.addConstr(h[j][i][k] <= x[k][j]);
+        //         }
+        //     }
+        // }
+
+        for (int j = 0; j < num_drones; j++){
+            for (int i = 0; i < delivery_points.size(); i++) {
+                for (int k = 0; k < delivery_points.size(); k++){
+                    model.addConstr(x[i][j] + x[k][j] - 1 <= h[j][i][k]);
+                }
+            }
+        }
+
+        for (int j = 0; j < num_drones; j++){
+            for (int i = 0; i < num_deliveries; i++){
+                for (int k = 0; k < num_deliveries; k++){
+                    model.addConstr(energy_unit_cost * h[j][i][k] * (abs(delivery_points[i]-delivery_points[k])) <= available_energy * y[j]);
+                }
+            }
+        }
+        // //////////////////////
 
         // for obj function (1)
         GRBLinExpr sum_used_drones;

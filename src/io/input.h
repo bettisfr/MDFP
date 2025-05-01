@@ -33,13 +33,13 @@ struct input {
     int algorithm = 0;
 
     // Number or random instances to be performed (when doing plots)
-    int iterations = 33;
+    int iterations = 5;
 
     // Name of the experiment (just a string to be used when loading/saving)
     string exp_name = "default";
 
     // Number of deliveries
-    int num_deliveries = 100;
+    int num_deliveries = 40;
 
     // Maximum length of the road
     int max_len_road = 100;
@@ -48,7 +48,7 @@ struct input {
     int max_weight = 5;
 
     // Drone's energy drone_battery
-    int drone_battery = 120;
+    int drone_battery = 3000;
 
     // Drone's drone_load capacity
     int drone_load = 5;
