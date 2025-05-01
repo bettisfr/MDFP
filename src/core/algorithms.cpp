@@ -79,7 +79,6 @@ solution algorithms::ilp() {
             }
         }
 
-
         model.update();
 
         // constr (2)
@@ -131,14 +130,6 @@ solution algorithms::ilp() {
                 }
             }
         }
-
-        // for (int j = 0; j < num_drones; j++){
-        //     for (int i = 0; i < delivery_points.size(); i++) {
-        //         for (int k = 0; k < delivery_points.size(); k++){
-        //             model.addConstr(h[j][i][k] <= x[k][j]);
-        //         }
-        //     }
-        // }
 
         for (int j = 0; j < num_drones; j++){
             for (int i = 0; i < delivery_points.size(); i++) {
