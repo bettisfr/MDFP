@@ -19,7 +19,7 @@ solution algorithms::run_experiment(int algorithm) {
     int index = algorithm;
     solution out;
 
-    if (index >= 0 && index <= 4) {
+    if (index >= 0 && index <= 9) {
         out = algorithm_functions[index](*this);
     } else {
         cerr << "Invalid algorithm index." << endl;
@@ -197,7 +197,7 @@ solution algorithms::energy_next_load() {
 
     vector<vector<int>> flights;
     for (auto m:flights_energy){
-        vector<vector<int>> bins = dep.split_using_load(m);
+        vector<vector<int>> bins = dep.next_fit(m);
         for (auto b:bins){
             flights.push_back(b);
         }
@@ -219,7 +219,7 @@ solution algorithms::energy_next_load() {
 }
 
 solution algorithms::load_next_energy() {
-    vector<vector<int>> flights_load = dep.split_using_load(dep.get_all_ids());
+    vector<vector<int>> flights_load = dep.next_fit(dep.get_all_ids());
 
     vector<vector<int>> flights;
     for (auto m:flights_load){
@@ -249,7 +249,7 @@ solution algorithms::bin_cover() {
     
     vector<vector<int>> all_flights;
     for (auto m : energy_feasible_flights){
-        vector<vector<int>> bins = dep.split_using_load(m);
+        vector<vector<int>> bins = dep.next_fit(m);
         for (auto b:bins){  
             all_flights.push_back(b);
         }
@@ -284,7 +284,199 @@ solution algorithms::bin_cover_mission() {
     vector<vector<int>> flights_set_cover;
 
     for (auto m : energy_feasible_flights){
-        vector<vector<int>> bins = dep.split_using_load(m);
+        vector<vector<int>> bins = dep.next_fit(m);
+        all_flights.push_back(bins);
+
+        set<int> uniqueSet;
+        for (auto b:bins){ 
+            uniqueSet.insert(b.begin(), b.end());
+        }            
+        flights_set_cover.push_back(vector<int>(uniqueSet.begin(), uniqueSet.end()));
+    }
+
+    vector<int> ids = dep.greedy_set_cover(flights_set_cover, dep.get_all_ids());
+    
+    vector<vector<int>> final_flights;
+    for (int id : ids){
+        for (auto bin : all_flights[id]){
+            final_flights.push_back(bin);
+        }
+    }
+    
+    vector<int> loads;
+    vector<double> costs;
+    for (auto m:final_flights){
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+    
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = final_flights;
+
+    return sol;
+}
+
+solution algorithms::non_overlap() {
+    // sort based on x
+    vector<double> delivery_locations = dep.get_delivery_points();
+    vector<pair<double, int>> delivery_point_id;
+    for (int i = 0; i < delivery_locations.size(); i++){
+        delivery_point_id.push_back(make_pair(delivery_locations[i], i));
+    }
+
+    vector<int> delivery_ids;
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    double available_energy = dep.compute_remaining_energy();
+    double energy_unit_cost = dep.get_energy_unit_cost();
+    vector<int> weights = dep.get_weights();
+    int drone_load = dep.get_drone_load();
+    vector<vector<int>> flights;
+
+    vector<int> m;
+    m.push_back(delivery_ids[0]);
+    int used_load = weights[delivery_ids[0]];
+    double used_energy = 0;
+
+    for (int i = 1; i < delivery_ids.size(); i++){
+        double energy = (delivery_locations[delivery_ids[i]] - delivery_locations[delivery_ids[i-1]]) * energy_unit_cost;
+
+        if ( (energy + used_energy <= available_energy) and (weights[delivery_ids[i]] + used_load <= drone_load) ){
+            m.push_back(delivery_ids[i]);
+            used_energy += energy;
+            used_load += weights[delivery_ids[i]];
+        } else {
+            flights.push_back(m);
+            m.clear();
+            m.push_back(delivery_ids[i]);
+            used_load = weights[delivery_ids[i]];
+            used_energy = 0;
+        }
+    }
+    flights.push_back(m);
+
+    vector<int> loads;
+    vector<double> costs;
+    for (auto m:flights){
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+    
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+    
+    return sol;
+}
+
+
+
+///////////////////////////////////////////
+//////// there are duplications
+solution algorithms::energy_next_load_decreasing() {
+    vector<vector<int>> flights_energy = dep.split_using_energy(dep.get_all_ids());
+
+    vector<vector<int>> flights;
+    for (auto m:flights_energy){
+        // vector<vector<int>> bins = dep.next_fit_decreasing(m);
+        vector<vector<int>> bins = dep.first_fit_decreasing(m);
+        for (auto b:bins){
+            flights.push_back(b);
+        }
+    }
+    
+    vector<int> loads;
+    vector<double> costs;
+    for (auto m:flights){
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+    
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+    
+    return sol;
+}
+
+solution algorithms::load_next_energy_decreasing() {
+    // vector<vector<int>> flights_load = dep.next_fit_decreasing(dep.get_all_ids());
+    vector<vector<int>> flights_load = dep.first_fit_decreasing(dep.get_all_ids());
+
+    vector<vector<int>> flights;
+    for (auto m:flights_load){
+        vector<vector<int>> bins = dep.split_using_energy(m);
+        for (auto b:bins){
+            flights.push_back(b);
+        }
+    }
+
+    vector<int> loads;
+    vector<double> costs;
+    for (auto m:flights){
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+    
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+    return sol;
+}
+
+
+solution algorithms::bin_cover_decreasing() {
+    vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights();
+    
+    vector<vector<int>> all_flights;
+    for (auto m : energy_feasible_flights){
+        // vector<vector<int>> bins = dep.next_fit_decreasing(m);
+        vector<vector<int>> bins = dep.first_fit_decreasing(m);
+
+        for (auto b:bins){  
+            all_flights.push_back(b);
+        }
+    }
+
+    vector<int> ids = dep.greedy_set_cover(all_flights, dep.get_all_ids());
+    
+    vector<vector<int>> flights;
+    for (int id: ids){
+        flights.push_back(all_flights[id]);
+    }
+
+    vector<int> loads;
+    vector<double> costs;
+    for (auto m:flights){
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+    
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+
+    return sol;
+}
+
+
+solution algorithms::bin_cover_mission_decreasing() {
+    vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights();
+    vector<vector<vector<int>>> all_flights;
+    vector<vector<int>> flights_set_cover;
+
+    for (auto m : energy_feasible_flights){
+        // vector<vector<int>> bins = dep.next_fit_decreasing(m);
+        vector<vector<int>> bins = dep.first_fit_decreasing(m);
         all_flights.push_back(bins);
 
         set<int> uniqueSet;

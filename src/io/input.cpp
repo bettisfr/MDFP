@@ -17,6 +17,11 @@ void print_parameters(const input &par) {
             {2, "load_next_energy"},
             {3, "bin_cover"},  
             {4, "bin_cover_mission"},
+            {5, "non_overlap"},
+            {6, "energy_next_load_decreasing"},
+            {7, "load_next_energy_decreasing"},
+            {8, "bin_cover_decreasing"},  
+            {9, "bin_cover_mission_decreasing"}
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;

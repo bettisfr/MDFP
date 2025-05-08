@@ -25,7 +25,12 @@ private:
             &algorithms::energy_next_load, // 1
             &algorithms::load_next_energy, // 2
             &algorithms::bin_cover, // 3 
-            &algorithms::bin_cover_mission // 4
+            &algorithms::bin_cover_mission, // 4
+            &algorithms::non_overlap, // 5
+            &algorithms::energy_next_load_decreasing, // 6
+            &algorithms::load_next_energy_decreasing, // 7
+            &algorithms::bin_cover_decreasing, // 8
+            &algorithms::bin_cover_mission_decreasing // 9
     };
 
 public:
@@ -42,6 +47,16 @@ public:
     solution bin_cover();
     
     solution bin_cover_mission();
+
+    solution non_overlap();
+
+    solution energy_next_load_decreasing();
+
+    solution load_next_energy_decreasing();
+    
+    solution bin_cover_decreasing();
+    
+    solution bin_cover_mission_decreasing();
 };
 
 #endif //ALGORITHMS_H

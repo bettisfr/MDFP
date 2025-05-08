@@ -18,6 +18,7 @@ deployment::deployment(const input &par) {
     const int seed = par.seed;
     // This must be static otherwise during the next iteration "g" will be recreated, while if static it remains alive
     static mt19937 g(seed);
+    uniform_real_distribution<double> distr(par.left_range, par.right_range);
 
     const int max_len_road = par.max_len_road;
     const int max_load = par.max_weight;
@@ -32,10 +33,12 @@ deployment::deployment(const input &par) {
     drone_battery = par.drone_battery;
     drone_load = par.drone_load;
 
-    for (int i = 0; i < num_deliveries; i++) {
+    for (int i = 1; i <= num_deliveries; i++) {
         int weight = static_cast<int>(numpy(g) * max_load) + 1;
 
-        double delivery_location = (numpy(g) * max_len_road) + 1;
+        // double delivery_location = (numpy(g) * max_len_road) + 1;
+        double num = distr(g);
+        double delivery_location = i + num;
 
         delivery_points.push_back(delivery_location);
         launches.push_back(delivery_location);
@@ -44,20 +47,7 @@ deployment::deployment(const input &par) {
     }
 }
 
-// bin-packing with the load (next-fit)
-vector<vector<int>> deployment::split_using_load(vector<int>delivery_ids){
-    // sort delivery_ids based on x-coordinates of deliveries
-    vector<pair<double, int>> delivery_point_id;
-    for (auto i: delivery_ids){
-        delivery_point_id.push_back(make_pair(delivery_points[i], i));
-    }
-
-    delivery_ids.clear();
-    sort(delivery_point_id.begin(), delivery_point_id.end());
-    for (auto del_id: delivery_point_id){
-        delivery_ids.push_back(get<1>(del_id));
-    }
-
+vector<vector<int>> deployment::next_fit_helper(vector<int>delivery_ids){
     vector<vector<int>> flights;
     
     vector<int> m;
@@ -79,6 +69,83 @@ vector<vector<int>> deployment::split_using_load(vector<int>delivery_ids){
 
     return flights;
 }
+
+// bin-packing with the load (next-fit)
+vector<vector<int>> deployment::next_fit(vector<int>delivery_ids){
+    // sort delivery_ids based on x-coordinates of deliveries
+    vector<pair<double, int>> delivery_point_id;
+    for (auto i: delivery_ids){
+        delivery_point_id.push_back(make_pair(delivery_points[i], i));
+    }
+
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    return next_fit_helper(delivery_ids);
+}
+
+vector<vector<int>> deployment::next_fit_decreasing(vector<int>delivery_ids){
+    // sort in decreasing order of loads
+    vector<pair<int, int>> delivery_point_id;
+    for (auto i: delivery_ids){
+        delivery_point_id.push_back(make_pair(weights[i], i));
+    }
+
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    reverse(delivery_ids.begin(), delivery_ids.end());
+
+    return next_fit_helper(delivery_ids);
+}
+
+vector<vector<int>> deployment::first_fit_decreasing(vector<int>delivery_ids){
+    // sort in decreasing order of loads
+    vector<pair<int, int>> delivery_point_id;
+    for (auto i: delivery_ids){
+        delivery_point_id.push_back(make_pair(weights[i], i));
+    }
+
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id: delivery_point_id){
+        delivery_ids.push_back(get<1>(del_id));
+    }
+    reverse(delivery_ids.begin(), delivery_ids.end());
+
+    vector<vector<int>> flights;
+    vector<int> remaining_loads;
+
+    // place each delivery in the first bin that it fits
+    for (int i = 0; i < delivery_ids.size(); i++){
+        bool placed = false;
+
+        for (int j = 0; j < flights.size(); j++) {
+            if(remaining_loads[j] >= weights[delivery_ids[i]]){
+                flights[j].push_back(delivery_ids[i]);
+                remaining_loads[j] -= weights[delivery_ids[i]];
+                placed = true;
+                break;
+            }
+        }
+
+        if (!placed){
+            vector<int> new_flight;
+            new_flight.push_back(delivery_ids[i]);
+            flights.push_back(new_flight);
+            remaining_loads.push_back(drone_load - weights[delivery_ids[i]]);
+        }
+    }
+    
+    return flights;
+}
+
 
 // splits the deliveries based on available energy
 vector<vector<int>> deployment::split_using_energy(vector<int>delivery_ids){

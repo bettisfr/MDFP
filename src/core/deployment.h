@@ -39,7 +39,13 @@ public:
 
     [[nodiscard]] vector<int> greedy_set_cover(vector<vector<int>>, vector<int>);
 
-    [[nodiscard]] vector<vector<int>> split_using_load(vector<int>);
+    [[nodiscard]] vector<vector<int>> next_fit_helper(vector<int>);
+
+    [[nodiscard]] vector<vector<int>> next_fit(vector<int>);
+
+    [[nodiscard]] vector<vector<int>> next_fit_decreasing(vector<int>);
+
+    [[nodiscard]] vector<vector<int>> first_fit_decreasing(vector<int>);
 
     [[nodiscard]] vector<vector<int>> split_using_energy(vector<int>);
     

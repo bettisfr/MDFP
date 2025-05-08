@@ -30,6 +30,11 @@ struct input {
     // load_next_energy - 2
     // bin_cover - 3
     // bin_cover_mission - 4
+    // non_overlap - 5
+    // energy_next_load_decreasing - 6 
+    // load_next_energy_decreasing - 7
+    // bin_cover_decreasing - 8
+    // bin_cover_mission_decreasing - 9
     int algorithm = 0;
 
     // Number or random instances to be performed (when doing plots)
@@ -45,7 +50,7 @@ struct input {
     int max_len_road = 100;
 
     // Maximum weight for a delivery
-    int max_weight = 5;
+    int max_weight = 3;
 
     // Drone's energy drone_battery
     int drone_battery = 3000;
@@ -61,6 +66,10 @@ struct input {
 
     // Energy consumption of a drone per distance
     double energy_unit_cost = 50;
+
+    // interval used for delivery locations
+    double left_range = -0.3;
+    double right_range = 0.4;
 };
 
 void print_parameters(const input &);
