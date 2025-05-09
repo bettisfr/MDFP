@@ -35,10 +35,10 @@ struct input {
     // load_next_energy_decreasing - 7
     // bin_cover_decreasing - 8
     // bin_cover_mission_decreasing - 9
-    int algorithm = 0;
+    int algorithm = 1;
 
     // Number or random instances to be performed (when doing plots)
-    int iterations = 5;
+    int iterations = 1;
 
     // Name of the experiment (just a string to be used when loading/saving)
     string exp_name = "default";
@@ -67,9 +67,9 @@ struct input {
     // Energy consumption of a drone per distance
     double energy_unit_cost = 50;
 
-    // interval used for delivery locations
-    double left_range = -0.3;
-    double right_range = 0.4;
+    // starting point of deliveries
+    double deliveries_starting_point = 0.3;
+    int error = 10;
 };
 
 void print_parameters(const input &);

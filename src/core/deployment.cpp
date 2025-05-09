@@ -18,7 +18,11 @@ deployment::deployment(const input &par) {
     const int seed = par.seed;
     // This must be static otherwise during the next iteration "g" will be recreated, while if static it remains alive
     static mt19937 g(seed);
-    uniform_real_distribution<double> distr(par.left_range, par.right_range);
+    double deliveries_starting_point = par.deliveries_starting_point;
+    int error = par.error;
+    double range = deliveries_starting_point/error;
+
+    uniform_real_distribution<double> distr(-range, range);
 
     const int max_len_road = par.max_len_road;
     const int max_load = par.max_weight;
@@ -37,8 +41,7 @@ deployment::deployment(const input &par) {
         int weight = static_cast<int>(numpy(g) * max_load) + 1;
 
         // double delivery_location = (numpy(g) * max_len_road) + 1;
-        double num = distr(g);
-        double delivery_location = i + num;
+        double delivery_location = i * deliveries_starting_point + distr(g);
 
         delivery_points.push_back(delivery_location);
         launches.push_back(delivery_location);
