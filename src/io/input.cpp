@@ -36,6 +36,8 @@ void print_parameters(const input &par) {
     cout << "Height of the deliveries=" << par.height << endl;
     cout << "Distance from the road=" << par.distance << endl;
     cout << "Energy unit cost per distance=" << par.energy_unit_cost << endl;
+    cout << "Starting point of deliveries=" << par.deliveries_starting_point << endl;
+    cout << "Error indeliveries locations=" << par.error << endl;
     // cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
     cout << "Iterations=" << par.iterations << endl;
@@ -60,6 +62,8 @@ void save_parameters(const input &par) {
     file_cfg << "height=" << par.height << endl;
     file_cfg << "distance=" << par.distance << endl;
     file_cfg << "energy_unit_cost=" << par.energy_unit_cost << endl;
+    file_cfg << "error=" << par.error << endl;
+    file_cfg << "deliveries_starting_point=" << par.deliveries_starting_point << endl;
     // file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
     file_cfg << "algorithm=" << par.algorithm << endl;
     file_cfg << "iterations=" << par.iterations << endl;
@@ -118,10 +122,12 @@ input load_parameters(input &par) {
                 par.distance = stod(value);
             } else if (key == "energy_unit_cost") {
                 par.energy_unit_cost = stod(value);
-            } 
-            // else if (key == "energy_per_delivery") {
-            //     par.energy_per_delivery = stod(value);
-            // }
+            } else if (key == "deliveries_starting_point") {
+                par.deliveries_starting_point = stod(value);
+            } else if (key == "error") {
+                par.error = stod(value);
+            }
+
         }
     }
 
