@@ -3,16 +3,17 @@ import os
 
 # Parameters
 BUILD_DIR = 'cmake-build-release'
+# BUILD_DIR = 'build'
 BIN_FILE = 'atmos'
 
 os.makedirs('output', exist_ok=True)
 
 # Parameter vectors
-NUM_DELIVERIES_VEC = [10, 20, 30, 40, 50, 60]
+NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [3000, 5000]
-ALGORITHMS = [0, 1, 2, 3, 4]
+ALGORITHMS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 # Default parameter values
 DEFAULT_LOG = 0
@@ -21,8 +22,8 @@ DEFAULT_MAX_LEN_ROAD = 100
 DEFAULT_HEIGHT = 0.5
 DEFAULT_DISTANCE = 1
 DEFAULT_ENERGY_UNIT_COST = 50
-# DEFAULT_DELIVERIES_STARTING_POINT = 0.3;
-# DEFAULT_ERROR = 10;
+DEFAULT_DELIVERIES_STARTING_POINT = 0.3;
+DEFAULT_ERROR = 10;
 DEFAULT_SAVE = 1
 
 # Seed initialization
@@ -58,8 +59,8 @@ for num_deliveries in NUM_DELIVERIES_VEC:
                         f"-iterations {DEFAULT_ITERATIONS} "
                         f"-save {DEFAULT_SAVE} "
                         f"-energy_unit_cost {DEFAULT_ENERGY_UNIT_COST} "
-                        # f"-deliveries_starting_point {DEFAULT_DELIVERIES_STARTING_POINT} "
-                        # f"-error {DEFAULT_ERROR} "
+                        f"-deliveries_starting_point {DEFAULT_DELIVERIES_STARTING_POINT} "
+                        f"-error {DEFAULT_ERROR} "
                     )
 
                     print(f"Executing: {cmd}")

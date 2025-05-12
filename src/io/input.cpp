@@ -37,7 +37,7 @@ void print_parameters(const input &par) {
     cout << "Distance from the road=" << par.distance << endl;
     cout << "Energy unit cost per distance=" << par.energy_unit_cost << endl;
     cout << "Starting point of deliveries=" << par.deliveries_starting_point << endl;
-    cout << "Error indeliveries locations=" << par.error << endl;
+    cout << "Error in deliveries locations=" << par.error << endl;
     // cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
     cout << "Iterations=" << par.iterations << endl;
@@ -179,7 +179,12 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.distance = stod(argv[i + 1]);
             } else if (arg == "-energy_unit_cost") {
                 par.energy_unit_cost = stod(argv[i + 1]);
-            } 
+            } else if (arg == "-deliveries_starting_point") {
+                par.deliveries_starting_point =  stod(argv[i + 1]);
+            } else if (arg == "-error") {
+                par.error = stod(argv[i + 1]);
+            }
+
             // else if (arg == "-energy_per_delivery") {
             //     par.energy_per_delivery = stod(argv[i + 1]);
             // } 
