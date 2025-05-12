@@ -69,6 +69,7 @@ struct input {
 
     // starting point of deliveries
     double deliveries_starting_point = 0.3;
+
     int error = 10;
 };
 
