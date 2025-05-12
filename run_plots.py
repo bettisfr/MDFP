@@ -118,7 +118,7 @@ for metric_avg, metric_std, metric_label in metrics:
 
             # Add a single legend to the figure
             handles, labels = ax.get_legend_handles_labels()
-            fig.legend(handles, labels, loc='upper center', ncol=8, fontsize=8)
+            fig.legend(handles, labels, loc='upper center', ncol=10, fontsize=8)
             fig.tight_layout(rect=[0, -0.025, 1, 0.965])
 
             plot_filename = f"plots/{metric_label.lower().replace(' ', '_')}_w{max_weight}_l{drone_load}.pdf"
