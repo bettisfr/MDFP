@@ -22,7 +22,7 @@ final_df.to_csv('all.csv')
 NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
-DRONE_BATTERY_VEC = [3000, 5000]
+DRONE_BATTERY_VEC = [1000, 2000]
 ALGORITHMS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 algorithm_str = {
@@ -87,7 +87,7 @@ for metric_avg, metric_std, metric_label in metrics:
                     ]
 
                 if filtered_df.empty:
-                    ax.set_title(f"Empty: w={max_weight}, l={drone_load}, b={drone_battery}", fontsize=10)
+                    ax.set_title(f"Empty: l={max_weight}, L={drone_load}, B={drone_battery}", fontsize=10)
                     continue
 
                 for algorithm in ALGORITHMS:
@@ -112,7 +112,7 @@ for metric_avg, metric_std, metric_label in metrics:
                         color=algorithm_color[algorithm]
                     )
 
-                ax.set_title(f"$W={drone_load}, \\max \\omega={max_weight}, B={drone_battery}$", fontsize=10)
+                ax.set_title(f"$L={drone_load}, \\max \\ell={max_weight}, B={drone_battery}$", fontsize=10)
                 ax.tick_params(axis='both', which='major', labelsize=8)
                 ax.set_xticks(NUM_DELIVERIES_VEC)
 
