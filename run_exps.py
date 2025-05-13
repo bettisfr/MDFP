@@ -2,20 +2,20 @@ import subprocess
 import os
 
 # Parameters
-BUILD_DIR = 'cmake-build-release'
-# BUILD_DIR = 'build'
+# BUILD_DIR = 'cmake-build-release'
+BUILD_DIR = 'build'
 BIN_FILE = 'atmos'
 
 os.makedirs('output', exist_ok=True)
 
 # Parameter vectors
-# NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
-NUM_DELIVERIES_VEC = [20, 40, 60]
+NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
+# NUM_DELIVERIES_VEC = [20, 40, 60]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
-DRONE_BATTERY_VEC = [1000, 2000]
-ALGORITHMS = [0]
-# ALGORITHMS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+DRONE_BATTERY_VEC = [2500, 5000]
+# ALGORITHMS = [0]
+ALGORITHMS = [5, 6, 7, 8, 9]
 
 # Default parameter values
 DEFAULT_LOG = 0
@@ -23,7 +23,7 @@ DEFAULT_ITERATIONS = 33
 DEFAULT_MAX_LEN_ROAD = 100
 DEFAULT_HEIGHT = 0.5
 DEFAULT_DISTANCE = 1
-DEFAULT_ENERGY_UNIT_COST = 50
+DEFAULT_ENERGY_UNIT_COST = 200
 DEFAULT_DELIVERIES_STARTING_POINT = 0.5
 DEFAULT_ERROR = 10
 DEFAULT_SAVE = 1

@@ -22,23 +22,23 @@ final_df.to_csv('all.csv')
 NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
-DRONE_BATTERY_VEC = [1000, 2000]
-ALGORITHMS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+DRONE_BATTERY_VEC = [2500, 5000]
+ALGORITHMS = [0, 5, 6, 7, 8]
 
 algorithm_str = {
     0: "OPT",
 
-    1: "EL",
-    2: "LE",
-    3: "BC",
-    4: "BCM",
+    #1: "EL",
+    #2: "LE",
+    #3: "BC",
+    # 4: "BCM",
 
     5: "NO",
 
     6: "ELd",
     7: "LEd",
     8: "BCd",
-    9: "BCMd",
+    # 9: "BCMd",
 }
 
 algorithm_color = {
