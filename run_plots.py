@@ -33,11 +33,11 @@ algorithm_str = {
     #3: "BC",
     # 4: "BCM",
 
-    5: "NO",
+    5: "OPT_N",
 
-    6: "ELd",
-    7: "LEd",
-    8: "BCd",
+    6: "EL",
+    7: "LE",
+    8: "BC",
     # 9: "BCMd",
 }
 
@@ -79,7 +79,6 @@ for metric_avg, metric_std, metric_label in metrics:
             fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), sharex=True, sharey=True)
             for idx, drone_battery in enumerate(DRONE_BATTERY_VEC):
                 ax = axes[idx]
-
                 filtered_df = final_df[
                     (final_df['max_weight'] == max_weight) &
                     (final_df['drone_load'] == drone_load) &
@@ -113,15 +112,21 @@ for metric_avg, metric_std, metric_label in metrics:
                     )
 
                 ax.set_title(f"$L={drone_load}, \\max \\ell={max_weight}, B={drone_battery}$", fontsize=10)
+                if drone_load==10:
+                    ax.set_xlabel('Number of service points',fontsize=10) 
+                if idx==0:
+                    ax.set_ylabel('Number of drones',fontsize=10) 
                 ax.tick_params(axis='both', which='major', labelsize=8)
                 ax.set_xticks(NUM_DELIVERIES_VEC)
 
             # Add a single legend to the figure
             handles, labels = ax.get_legend_handles_labels()
-            fig.legend(handles, labels, loc='upper center', ncol=10, fontsize=8)
+            if drone_load==5:
+                fig.legend(handles, labels, loc='upper center', ncol=10, fontsize=8)
             fig.tight_layout(rect=[0, -0.025, 1, 0.965])
 
-            plot_filename = f"plots/{metric_label.lower().replace(' ', '_')}_w{max_weight}_l{drone_load}.pdf"
+
+            plot_filename = f"plots/{metric_label.lower().replace(' ', '_')}_l{max_weight}_L{drone_load}.pdf"
             plt.savefig(plot_filename)
             plt.close()
             print(f"Plot saved to {plot_filename}")
