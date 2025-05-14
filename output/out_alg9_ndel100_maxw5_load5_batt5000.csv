@@ -1,2 +1,2 @@
 seed,num_deliveries,deliveries_starting_point,error,max_len_road,max_weight,drone_battery,drone_load,height,distance,algorithm,iterations,energy_unit_cost,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std,total_load_avg,total_load_std
-18,100,0.5,10,100,5,5000,5,0.5,1,9,33,200,596.278,205.883,75.1818,6.34429,4.49456,1.01023
+18,100,0.5,10,100,5,5000,5,0.05,1,9,33,200,554.382,214.197,66.8788,4.28296,4.50249,1.01463
