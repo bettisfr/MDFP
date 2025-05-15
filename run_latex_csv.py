@@ -7,16 +7,19 @@ def get_latex_csv():
     dst = os.path.join('latex_csv')
 
     org_csv = pd.read_csv(pth)
+
+    algs = org_csv['algorithm'].unique().tolist()
     batteries = org_csv['drone_battery'].unique().tolist()
     loads = org_csv['drone_load'].unique().tolist()
 
     for bat in batteries:
         for load in loads:
-            name = f"latex_csv_e{bat}_l{load}.csv"
-            app = org_csv[(org_csv['drone_battery'] == bat) & (org_csv['drone_load'] == load)]
-            app = app.drop(columns=['drone_battery', 'drone_load', 'max_weight', 'deliveries_starting_point', 'error',
-                              'distance', 'height', 'Unnamed: 0', 'max_len_road', 'iterations'])
-            app.to_csv(os.path.join(dst, name), index=False)
+            for alg in algs:
+                name = f"latex_csv_e{bat}_l{load}_a{alg}.csv"
+                app = org_csv[(org_csv['drone_battery'] == bat) & (org_csv['drone_load'] == load) & (org_csv['algorithm'] == alg)]
+                app = app.drop(columns=['drone_battery', 'drone_load', 'max_weight', 'deliveries_starting_point', 'error',
+                                  'distance', 'height', 'Unnamed: 0', 'max_len_road', 'iterations', 'algorithm'])
+                app.to_csv(os.path.join(dst, name), index=False)
     return
 
 if __name__ == '__main__':
