@@ -19,6 +19,7 @@ def get_latex_csv():
                 app = org_csv[(org_csv['drone_battery'] == bat) & (org_csv['drone_load'] == load) & (org_csv['algorithm'] == alg)]
                 app = app.drop(columns=['drone_battery', 'drone_load', 'max_weight', 'deliveries_starting_point', 'error',
                                   'distance', 'height', 'Unnamed: 0', 'max_len_road', 'iterations', 'algorithm'])
+                app = app.sort_values(by=['num_deliveries'], ascending=True)
                 app.to_csv(os.path.join(dst, name), index=False)
     return
 
