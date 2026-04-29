@@ -37,6 +37,8 @@ deployment::deployment(const input &par) {
     drone_battery = par.drone_battery;
     drone_load = par.drone_load;
 
+    double max_drop = par.max_drop_cost;
+
     for (int i = 1; i <= num_deliveries; i++) {
         int weight = static_cast<int>(numpy(g) * max_load) + 1;
 
@@ -47,6 +49,7 @@ deployment::deployment(const input &par) {
         launches.push_back(delivery_location);
         rendezvouses.push_back(delivery_location);
         weights.push_back(weight);
+        drop_costs.push_back(max_drop > 0 ? numpy(g) * max_drop : 0.0);
     }
 }
 
@@ -341,4 +344,85 @@ int deployment::get_drone_load() const {
 
 bool deployment::is_unit_weight() const {
     return unit_weight;
+}
+
+const vector<double> &deployment::get_drop_costs() const {
+    return drop_costs;
+}
+
+double deployment::compute_energy_cost(const vector<int> &delivery_ids) {
+    double total = compute_energy(delivery_ids);
+    for (auto id : delivery_ids) {
+        total += drop_costs[id];
+    }
+    return total;
+}
+
+vector<vector<int>> deployment::split_using_energy_cost(vector<int> delivery_ids) {
+    vector<pair<double, int>> delivery_point_id;
+    for (auto i : delivery_ids) {
+        delivery_point_id.push_back({delivery_points[i], i});
+    }
+    delivery_ids.clear();
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id : delivery_point_id) {
+        delivery_ids.push_back(get<1>(del_id));
+    }
+
+    double available_energy = compute_remaining_energy();
+    vector<vector<int>> flights;
+
+    vector<int> m;
+    m.push_back(delivery_ids[0]);
+    double used_energy = drop_costs[delivery_ids[0]];
+
+    for (int i = 1; i < (int)delivery_ids.size(); i++) {
+        double span_inc = (delivery_points[delivery_ids[i]] - delivery_points[delivery_ids[i-1]]) * energy_unit_cost;
+        double added = span_inc + drop_costs[delivery_ids[i]];
+        if (used_energy + added <= available_energy) {
+            m.push_back(delivery_ids[i]);
+            used_energy += added;
+        } else {
+            flights.push_back(m);
+            m.clear();
+            m.push_back(delivery_ids[i]);
+            used_energy = drop_costs[delivery_ids[i]];
+        }
+    }
+    flights.push_back(m);
+    return flights;
+}
+
+vector<vector<int>> deployment::compute_energy_feasible_flights_cost() {
+    vector<pair<double, int>> delivery_point_id;
+    for (int i = 0; i < num_deliveries; i++) {
+        delivery_point_id.push_back({delivery_points[i], i});
+    }
+    vector<int> ids;
+    sort(delivery_point_id.begin(), delivery_point_id.end());
+    for (auto del_id : delivery_point_id) {
+        ids.push_back(get<1>(del_id));
+    }
+
+    double available_energy = compute_remaining_energy();
+    vector<vector<int>> flights;
+
+    for (int i = 0; i < (int)ids.size(); i++) {
+        vector<int> m;
+        m.push_back(ids[i]);
+        flights.push_back(m);
+        double cumulative_drop = drop_costs[ids[i]];
+
+        for (int j = i + 1; j < (int)ids.size(); j++) {
+            double span = (delivery_points[ids[j]] - delivery_points[ids[i]]) * energy_unit_cost;
+            cumulative_drop += drop_costs[ids[j]];
+            if (span + cumulative_drop <= available_energy) {
+                m.push_back(ids[j]);
+                flights.push_back(m);
+            } else {
+                break;
+            }
+        }
+    }
+    return flights;
 }

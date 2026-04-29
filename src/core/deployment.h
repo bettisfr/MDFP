@@ -30,7 +30,7 @@ private:
     double distance;
     double energy_unit_cost;
     bool unit_weight;
-    //double energy_per_delivery;
+    vector<double> drop_costs;
 
 public:
     [[nodiscard]] bool is_unit_weight() const;
@@ -50,6 +50,12 @@ public:
     [[nodiscard]] vector<vector<int>> split_using_energy(vector<int>);
     
     [[nodiscard]] vector<vector<int>> compute_energy_feasible_flights();
+
+    [[nodiscard]] vector<vector<int>> split_using_energy_cost(vector<int>);
+
+    [[nodiscard]] vector<vector<int>> compute_energy_feasible_flights_cost();
+
+    [[nodiscard]] double compute_energy_cost(const vector<int> &);
 
     [[nodiscard]] vector<int> get_all_ids() const;
 
@@ -78,6 +84,8 @@ public:
     [[nodiscard]] int get_drone_battery() const;
 
     [[nodiscard]] int get_drone_load() const;
+
+    [[nodiscard]] const vector<double> &get_drop_costs() const;
 
     friend ostream &operator<<(ostream &os, const deployment &dep) {
         for (int i = 0; i < dep.num_deliveries; i++) {

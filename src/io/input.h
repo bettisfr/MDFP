@@ -71,6 +71,9 @@ struct input {
     double deliveries_starting_point = 0.3;
 
     int error = 10;
+
+    // Maximum drop cost per delivery (0 = no drop cost)
+    double max_drop_cost = 0;
 };
 
 void print_parameters(const input &);
