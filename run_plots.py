@@ -13,8 +13,11 @@ for filename in os.listdir(output_dir):
         df = pd.read_csv(file_path)
         df_list.append(df)
 
+if not df_list:
+    raise RuntimeError(f"No CSV files found in '{output_dir}'. Run experiments first.")
+
 final_df = pd.concat(df_list, ignore_index=True)
-final_df.to_csv('all.csv')
+final_df.to_csv(os.path.join(output_dir, 'all.csv'), index=False)
 
 #exit(1)
 
@@ -23,38 +26,24 @@ NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
-ALGORITHMS = [0, 5, 6, 7, 8]
+ALGORITHMS = [0, 1, 2, 3, 4, 5]
 
 algorithm_str = {
     0: "OPT",
-
-    #1: "EL",
-    #2: "LE",
-    #3: "BC",
-    # 4: "BCM",
-
-    5: "OPT_N",
-
-    6: "EL",
-    7: "LE",
-    8: "BC",
-    # 9: "BCMd",
+    1: "NF",
+    2: "EL",
+    3: "CEL",
+    4: "LE",
+    5: "BC",
 }
 
 algorithm_color = {
     0: 'black',
-
-    1: 'red',
-    2: 'blue',
-    3: 'green',
-    4: 'magenta',
-
-    5: 'cyan',
-
-    6: 'red',
-    7: 'blue',
-    8: 'green',
-    9: 'magenta',
+    1: 'cyan',
+    2: 'red',
+    3: 'orange',
+    4: 'blue',
+    5: 'green',
 }
 
 os.makedirs('plots', exist_ok=True)
@@ -96,7 +85,7 @@ for metric_avg, metric_std, metric_label in metrics:
                     if algo_data.empty:
                         continue
 
-                    linestyle = '--' if algorithm in [6, 7, 8, 9] else '-'
+                    linestyle = '-'
 
                     ax.errorbar(
                         algo_data['num_deliveries'],
@@ -130,4 +119,3 @@ for metric_avg, metric_std, metric_label in metrics:
             plt.savefig(plot_filename)
             plt.close()
             print(f"Plot saved to {plot_filename}")
-

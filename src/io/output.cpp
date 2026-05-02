@@ -2,7 +2,8 @@
 #include "../util/util.h"
 
 void save_output(const input &par, const vector<solution> &results) {
-    string filename = "output/" + par.exp_name + ".csv";
+    string suffix = (par.max_drop_cost > 0) ? "_drop.csv" : ".csv";
+    string filename = "output/" + par.exp_name + suffix;
     ofstream file(filename, ofstream::out | ofstream::trunc);
 
     // Initialize averages and standard deviations
@@ -46,7 +47,7 @@ void save_output(const input &par, const vector<solution> &results) {
     if (file.is_open()) {
         file
                 // << "seed,num_deliveries,max_len_road,max_interval_len,max_profit,max_weight,drone_battery,drone_load,height,distance,algorithm,iterations,energy_unit_cost,energy_per_delivery,total_profit_avg,total_profit_std,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std" //,running_time_avg,running_time_std"
-                << "seed,num_deliveries,deliveries_starting_point,error,max_len_road,max_weight,drone_battery,drone_load,height,distance,algorithm,iterations,energy_unit_cost,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std,total_load_avg,total_load_std"
+                << "seed,num_deliveries,deliveries_starting_point,error,max_len_road,max_weight,drone_battery,drone_load,height,distance,algorithm,iterations,energy_unit_cost,max_drop_cost,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std,total_load_avg,total_load_std"
                 << endl;
         file
                 // input
@@ -63,6 +64,7 @@ void save_output(const input &par, const vector<solution> &results) {
                 << par.algorithm << ","
                 << par.iterations << ","
                 << par.energy_unit_cost << ","
+                << par.max_drop_cost << ","
                 // << par.energy_per_delivery << ","
                 // output
                 // << total_profit_avg << ","

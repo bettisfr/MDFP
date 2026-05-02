@@ -4,7 +4,7 @@ import os
 # Parameters
 BUILD_DIR = 'cmake-build-release'
 # BUILD_DIR = 'build'
-BIN_FILE = 'atmos'
+BIN_FILE = 'drone_mission_optimizer'
 
 os.makedirs('output', exist_ok=True)
 
@@ -14,8 +14,8 @@ NUM_DELIVERIES_VEC = [20, 40, 60]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
-ALGORITHMS = [0]
-# ALGORITHMS = [5, 6, 7, 8, 9]
+# Public, non-stub no-drop algorithms
+ALGORITHMS = [0, 1, 2, 3, 4, 5]
 
 # Default parameter values
 DEFAULT_LOG = 0
