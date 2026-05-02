@@ -26,21 +26,25 @@ private:
             &algorithms::load_next_energy, // 2
             &algorithms::bin_cover, // 3
             &algorithms::bin_cover_mission, // 4
-            &algorithms::non_overlap, // 5
+            &algorithms::near_fit, // 5
             &algorithms::energy_next_load_decreasing, // 6
             &algorithms::load_next_energy_decreasing, // 7
             &algorithms::bin_cover_decreasing, // 8
             &algorithms::bin_cover_mission_decreasing, // 9
-            &algorithms::non_overlap_cost, // 10
-            &algorithms::energy_next_load_cost, // 11
-            &algorithms::load_next_energy_cost, // 12
-            &algorithms::bin_cover_cost, // 13
-            &algorithms::bin_cover_mission_cost, // 14
-            &algorithms::energy_next_load_decreasing_cost, // 15
-            &algorithms::load_next_energy_decreasing_cost, // 16
-            &algorithms::bin_cover_decreasing_cost, // 17
-            &algorithms::bin_cover_mission_decreasing_cost, // 18
-            &algorithms::ilp_cost // 19
+            &algorithms::near_fit_drop, // 10
+            &algorithms::energy_next_load_drop, // 11
+            &algorithms::load_next_energy_drop, // 12
+            &algorithms::bin_cover_drop, // 13
+            &algorithms::bin_cover_mission_drop, // 14
+            &algorithms::energy_next_load_decreasing_drop, // 15
+            &algorithms::load_next_energy_decreasing_drop, // 16
+            &algorithms::bin_cover_decreasing_drop, // 17
+            &algorithms::bin_cover_mission_decreasing_drop, // 18
+            &algorithms::ilp_drop, // 19
+            &algorithms::comp_e_next_load, // 20
+            &algorithms::comp_e_next_load_drop, // 21
+            &algorithms::dop_bin, // 22
+            &algorithms::dop_bin_drop // 23
     };
 
 public:
@@ -58,7 +62,7 @@ public:
     
     solution bin_cover_mission();
 
-    solution non_overlap();
+    solution near_fit();
 
     solution energy_next_load_decreasing();
 
@@ -68,25 +72,33 @@ public:
     
     solution bin_cover_mission_decreasing();
 
-    solution non_overlap_cost();
+    solution near_fit_drop();
 
-    solution energy_next_load_cost();
+    solution energy_next_load_drop();
 
-    solution load_next_energy_cost();
+    solution load_next_energy_drop();
 
-    solution bin_cover_cost();
+    solution bin_cover_drop();
 
-    solution bin_cover_mission_cost();
+    solution bin_cover_mission_drop();
 
-    solution energy_next_load_decreasing_cost();
+    solution energy_next_load_decreasing_drop();
 
-    solution load_next_energy_decreasing_cost();
+    solution load_next_energy_decreasing_drop();
 
-    solution bin_cover_decreasing_cost();
+    solution bin_cover_decreasing_drop();
 
-    solution bin_cover_mission_decreasing_cost();
+    solution bin_cover_mission_decreasing_drop();
 
-    solution ilp_cost();
+    solution ilp_drop();
+
+    solution comp_e_next_load();
+
+    solution comp_e_next_load_drop();
+
+    solution dop_bin();
+
+    solution dop_bin_drop();
 };
 
 #endif //ALGORITHMS_H

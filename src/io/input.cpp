@@ -12,26 +12,20 @@ void print_parameters(const input &par) {
     };
 
     map<int, string> algorithm_str = {
-            {0, "OPT (ILP)"},
-            {1, "energy_next_load"},
-            {2, "load_next_energy"},
-            {3, "bin_cover"},
-            {4, "bin_cover_mission"},
-            {5, "non_overlap"},
-            {6, "energy_next_load_decreasing"},
-            {7, "load_next_energy_decreasing"},
-            {8, "bin_cover_decreasing"},
-            {9, "bin_cover_mission_decreasing"},
-            {10, "non_overlap_cost"},
-            {11, "energy_next_load_cost"},
-            {12, "load_next_energy_cost"},
-            {13, "bin_cover_cost"},
-            {14, "bin_cover_mission_cost"},
-            {15, "energy_next_load_decreasing_cost"},
-            {16, "load_next_energy_decreasing_cost"},
-            {17, "bin_cover_decreasing_cost"},
-            {18, "bin_cover_mission_decreasing_cost"},
-            {19, "ilp_cost"}
+            {0, "ilp"},
+            {1, "near_fit"},
+            {2, "energy_next_load"},
+            {3, "comp_e_next_load"},
+            {4, "load_next_energy"},
+            {5, "bin_cover"},
+            {6, "dop_bin"},
+            {10, "ilp_drop"},
+            {11, "near_fit_drop"},
+            {12, "energy_next_load_drop"},
+            {13, "comp_e_next_load_drop"},
+            {14, "load_next_energy_drop"},
+            {15, "bin_cover_drop"},
+            {16, "dop_bin_drop"}
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;

@@ -16,16 +16,26 @@ algorithms::algorithms(const deployment& m_dep) : dep(m_dep) {
 
 // Useless (and stupid) method, but it was nice to use a vector of pointers to methods :-D
 solution algorithms::run_experiment(int algorithm) {
-    int index = algorithm;
-    solution out;
-
-    if (index >= 0 && index <= 19) {
-        out = algorithm_functions[index](*this);
-    } else {
-        cerr << "Invalid algorithm index." << endl;
+    switch (algorithm) {
+        case 0:  return ilp();                       // OPT
+        case 1:  return near_fit();              // NEAR-FIT
+        case 2:  return energy_next_load();          // E-NEXT-LOAD
+        case 3:  return comp_e_next_load();          // COMP-E-NEXT-LOAD
+        case 4:  return load_next_energy();          // LOAD-NEXT-E
+        case 5:  return bin_cover();                 // BIN-COVER
+        case 6:  return dop_bin();                   // DOP-BIN (stub)
+        case 10: return ilp_drop();                  // OPT-DROP
+        case 11: return near_fit_drop();         // NEAR-FIT-DROP
+        case 12: return energy_next_load_drop();     // E-NEXT-LOAD-DROP
+        case 13: return comp_e_next_load_drop();     // COMP-E-NEXT-LOAD-DROP
+        case 14: return load_next_energy_drop();     // LOAD-NEXT-E-DROP
+        case 15: return bin_cover_drop();            // BIN-COVER-DROP
+        case 16: return dop_bin_drop();              // DOP-BIN-DROP (stub)
+        default:
+            cerr << "Invalid public algorithm index: " << algorithm
+                 << ". Allowed: 0..6 and 10..16." << endl;
+            return solution{};
     }
-
-    return out;
 }
 
 
@@ -318,7 +328,7 @@ solution algorithms::bin_cover_mission() {
     return sol;
 }
 
-solution algorithms::non_overlap() {
+solution algorithms::near_fit() {
     // sort based on x
     vector<double> delivery_locations = dep.get_delivery_points();
     vector<pair<double, int>> delivery_point_id;
@@ -514,7 +524,7 @@ solution algorithms::bin_cover_mission_decreasing() {
 ///////////////////////////////////////////
 //////// drop cost variants (PROBACOST)
 
-solution algorithms::non_overlap_cost() {
+solution algorithms::near_fit_drop() {
     vector<double> delivery_locations = dep.get_delivery_points();
     vector<double> drop_costs = dep.get_drop_costs();
     vector<pair<double, int>> delivery_point_id;
@@ -569,7 +579,7 @@ solution algorithms::non_overlap_cost() {
     return sol;
 }
 
-solution algorithms::energy_next_load_cost() {
+solution algorithms::energy_next_load_drop() {
     vector<vector<int>> flights_energy = dep.split_using_energy_cost(dep.get_all_ids());
 
     vector<vector<int>> flights;
@@ -594,7 +604,7 @@ solution algorithms::energy_next_load_cost() {
     return sol;
 }
 
-solution algorithms::load_next_energy_cost() {
+solution algorithms::load_next_energy_drop() {
     vector<vector<int>> flights_load = dep.next_fit(dep.get_all_ids());
 
     vector<vector<int>> flights;
@@ -619,7 +629,7 @@ solution algorithms::load_next_energy_cost() {
     return sol;
 }
 
-solution algorithms::bin_cover_cost() {
+solution algorithms::bin_cover_drop() {
     vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights_cost();
 
     vector<vector<int>> all_flights;
@@ -651,7 +661,7 @@ solution algorithms::bin_cover_cost() {
     return sol;
 }
 
-solution algorithms::bin_cover_mission_cost() {
+solution algorithms::bin_cover_mission_drop() {
     vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights_cost();
     vector<vector<vector<int>>> all_flights;
     vector<vector<int>> flights_set_cover;
@@ -690,7 +700,7 @@ solution algorithms::bin_cover_mission_cost() {
     return sol;
 }
 
-solution algorithms::energy_next_load_decreasing_cost() {
+solution algorithms::energy_next_load_decreasing_drop() {
     vector<vector<int>> flights_energy = dep.split_using_energy_cost(dep.get_all_ids());
 
     vector<vector<int>> flights;
@@ -715,7 +725,7 @@ solution algorithms::energy_next_load_decreasing_cost() {
     return sol;
 }
 
-solution algorithms::load_next_energy_decreasing_cost() {
+solution algorithms::load_next_energy_decreasing_drop() {
     vector<vector<int>> flights_load = dep.first_fit_decreasing(dep.get_all_ids());
 
     vector<vector<int>> flights;
@@ -740,7 +750,7 @@ solution algorithms::load_next_energy_decreasing_cost() {
     return sol;
 }
 
-solution algorithms::bin_cover_decreasing_cost() {
+solution algorithms::bin_cover_decreasing_drop() {
     vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights_cost();
 
     vector<vector<int>> all_flights;
@@ -772,7 +782,7 @@ solution algorithms::bin_cover_decreasing_cost() {
     return sol;
 }
 
-solution algorithms::bin_cover_mission_decreasing_cost() {
+solution algorithms::bin_cover_mission_decreasing_drop() {
     vector<vector<int>> energy_feasible_flights = dep.compute_energy_feasible_flights_cost();
     vector<vector<vector<int>>> all_flights;
     vector<vector<int>> flights_set_cover;
@@ -811,7 +821,7 @@ solution algorithms::bin_cover_mission_decreasing_cost() {
     return sol;
 }
 
-solution algorithms::ilp_cost() {
+solution algorithms::ilp_drop() {
     vector<double> delivery_points = dep.get_delivery_points();
     vector<int> weights = dep.get_weights();
     vector<double> drop_costs = dep.get_drop_costs();
@@ -949,4 +959,126 @@ solution algorithms::ilp_cost() {
     }
 
     return sol;
+}
+
+solution algorithms::comp_e_next_load() {
+    vector<vector<int>> energy_missions = dep.split_using_energy(dep.get_all_ids());
+    vector<vector<int>> flights;
+    vector<double> delivery_locations = dep.get_delivery_points();
+    int drone_load = dep.get_drone_load();
+
+    for (int p = 0; p < (int)energy_missions.size(); p += 2) {
+        vector<vector<int>> bins_left = dep.next_fit(energy_missions[p]);
+        vector<vector<int>> bins_right;
+
+        if (p + 1 < (int)energy_missions.size()) {
+            vector<int> right_ids = energy_missions[p + 1];
+            sort(right_ids.begin(), right_ids.end(), [&](int a, int b) {
+                return delivery_locations[a] > delivery_locations[b];
+            });
+            bins_right = dep.next_fit_helper(right_ids);
+        }
+
+        vector<int> tail_merge;
+        if (!bins_left.empty() && dep.compute_load(bins_left.back()) < drone_load) {
+            tail_merge = bins_left.back();
+            bins_left.pop_back();
+        }
+        if (!bins_right.empty() && dep.compute_load(bins_right.back()) < drone_load) {
+            tail_merge.insert(tail_merge.end(), bins_right.back().begin(), bins_right.back().end());
+            bins_right.pop_back();
+        }
+
+        vector<vector<int>> merged_bins;
+        if (!tail_merge.empty()) {
+            vector<vector<int>> merged_energy = dep.split_using_energy(tail_merge);
+            for (auto &m : merged_energy) {
+                vector<vector<int>> b = dep.next_fit(m);
+                merged_bins.insert(merged_bins.end(), b.begin(), b.end());
+            }
+        }
+
+        flights.insert(flights.end(), bins_left.begin(), bins_left.end());
+        flights.insert(flights.end(), bins_right.begin(), bins_right.end());
+        flights.insert(flights.end(), merged_bins.begin(), merged_bins.end());
+    }
+
+    vector<int> loads;
+    vector<double> costs;
+    for (auto &m : flights) {
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy(m));
+    }
+
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+    return sol;
+}
+
+solution algorithms::comp_e_next_load_drop() {
+    vector<vector<int>> energy_missions = dep.split_using_energy_cost(dep.get_all_ids());
+    vector<vector<int>> flights;
+    vector<double> delivery_locations = dep.get_delivery_points();
+    int drone_load = dep.get_drone_load();
+
+    for (int p = 0; p < (int)energy_missions.size(); p += 2) {
+        vector<vector<int>> bins_left = dep.next_fit(energy_missions[p]);
+        vector<vector<int>> bins_right;
+
+        if (p + 1 < (int)energy_missions.size()) {
+            vector<int> right_ids = energy_missions[p + 1];
+            sort(right_ids.begin(), right_ids.end(), [&](int a, int b) {
+                return delivery_locations[a] > delivery_locations[b];
+            });
+            bins_right = dep.next_fit_helper(right_ids);
+        }
+
+        vector<int> tail_merge;
+        if (!bins_left.empty() && dep.compute_load(bins_left.back()) < drone_load) {
+            tail_merge = bins_left.back();
+            bins_left.pop_back();
+        }
+        if (!bins_right.empty() && dep.compute_load(bins_right.back()) < drone_load) {
+            tail_merge.insert(tail_merge.end(), bins_right.back().begin(), bins_right.back().end());
+            bins_right.pop_back();
+        }
+
+        vector<vector<int>> merged_bins;
+        if (!tail_merge.empty()) {
+            vector<vector<int>> merged_energy = dep.split_using_energy_cost(tail_merge);
+            for (auto &m : merged_energy) {
+                vector<vector<int>> b = dep.next_fit(m);
+                merged_bins.insert(merged_bins.end(), b.begin(), b.end());
+            }
+        }
+
+        flights.insert(flights.end(), bins_left.begin(), bins_left.end());
+        flights.insert(flights.end(), bins_right.begin(), bins_right.end());
+        flights.insert(flights.end(), merged_bins.begin(), merged_bins.end());
+    }
+
+    vector<int> loads;
+    vector<double> costs;
+    for (auto &m : flights) {
+        loads.push_back(dep.compute_load(m));
+        costs.push_back(dep.compute_energy_cost(m));
+    }
+
+    solution sol;
+    sol.energies = costs;
+    sol.weights = loads;
+    sol.total_flights = flights;
+    return sol;
+}
+
+solution algorithms::dop_bin() {
+    cerr << "dop_bin stub: not implemented yet." << endl;
+    return solution{};
+}
+
+solution algorithms::dop_bin_drop() {
+    cerr << "dop_bin_drop stub: not implemented yet." << endl;
+    return solution{};
 }

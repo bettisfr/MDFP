@@ -30,7 +30,7 @@ struct input {
     // load_next_energy - 2
     // bin_cover - 3
     // bin_cover_mission - 4
-    // non_overlap - 5
+    // alg_near_fit - 5
     // energy_next_load_decreasing - 6 
     // load_next_energy_decreasing - 7
     // bin_cover_decreasing - 8
