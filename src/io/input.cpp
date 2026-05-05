@@ -14,17 +14,17 @@ void print_parameters(const input &par) {
     map<int, string> algorithm_str = {
             {0, "ilp"},
             {1, "near_fit"},
-            {2, "energy_next_load"},
-            {3, "comp_e_next_load"},
-            {4, "load_next_energy"},
-            {5, "bin_cover"},
+            {2, "energy_next_load_decreasing"},
+            {3, "load_next_energy_decreasing"},
+            {4, "bin_cover_decreasing"},
+            {5, "bin_cover_mission_decreasing"},
             {6, "dop_bin"},
             {10, "ilp_drop"},
             {11, "near_fit_drop"},
-            {12, "energy_next_load_drop"},
-            {13, "comp_e_next_load_drop"},
-            {14, "load_next_energy_drop"},
-            {15, "bin_cover_drop"},
+            {12, "energy_next_load_decreasing_drop"},
+            {13, "load_next_energy_decreasing_drop"},
+            {14, "bin_cover_decreasing_drop"},
+            {15, "bin_cover_mission_decreasing_drop"},
             {16, "dop_bin_drop"}
     };
 

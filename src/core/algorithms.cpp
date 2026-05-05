@@ -18,18 +18,18 @@ algorithms::algorithms(const deployment& m_dep) : dep(m_dep) {
 solution algorithms::run_experiment(int algorithm) {
     switch (algorithm) {
         case 0:  return ilp();                       // OPT
-        case 1:  return near_fit();              // NEAR-FIT
-        case 2:  return energy_next_load();          // E-NEXT-LOAD
-        case 3:  return comp_e_next_load();          // COMP-E-NEXT-LOAD
-        case 4:  return load_next_energy();          // LOAD-NEXT-E
-        case 5:  return bin_cover();                 // BIN-COVER
+        case 1:  return near_fit();                   // NEAR-FIT
+        case 2:  return energy_next_load_decreasing(); // E-NEXT-LOAD (decreasing)
+        case 3:  return load_next_energy_decreasing(); // LOAD-NEXT-E (decreasing)
+        case 4:  return bin_cover_decreasing();        // BIN-COVER (decreasing)
+        case 5:  return bin_cover_mission_decreasing();// BIN-COVER-MISSION (decreasing)
         case 6:  return dop_bin();                   // DOP-BIN (stub)
         case 10: return ilp_drop();                  // OPT-DROP
-        case 11: return near_fit_drop();         // NEAR-FIT-DROP
-        case 12: return energy_next_load_drop();     // E-NEXT-LOAD-DROP
-        case 13: return comp_e_next_load_drop();     // COMP-E-NEXT-LOAD-DROP
-        case 14: return load_next_energy_drop();     // LOAD-NEXT-E-DROP
-        case 15: return bin_cover_drop();            // BIN-COVER-DROP
+        case 11: return near_fit_drop();                  // NEAR-FIT-DROP
+        case 12: return energy_next_load_decreasing_drop(); // E-NEXT-LOAD-DROP (decreasing)
+        case 13: return load_next_energy_decreasing_drop(); // LOAD-NEXT-E-DROP (decreasing)
+        case 14: return bin_cover_decreasing_drop();       // BIN-COVER-DROP (decreasing)
+        case 15: return bin_cover_mission_decreasing_drop();// BIN-COVER-MISSION-DROP (decreasing)
         case 16: return dop_bin_drop();              // DOP-BIN-DROP (stub)
         default:
             cerr << "Invalid public algorithm index: " << algorithm
