@@ -58,8 +58,11 @@ void run_experiment(input &par) {
 
     vector<solution> outputs;
     for (int i = 0; i < par.iterations; i++) {
+        // Use a different seed per iteration so each run generates a distinct instance.
+        input par_iter = par;
+        par_iter.seed = par.seed + i;
         // Deployment creation with respect to the input parameters
-        deployment dep(par);
+        deployment dep(par_iter);
         if (par.log == 1) {
             cout << dep << endl;
         }

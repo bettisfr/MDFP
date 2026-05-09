@@ -8,33 +8,33 @@ BIN_FILE = "drone_mission_optimizer"
 os.makedirs("output", exist_ok=True)
 
 # Parameter vectors
-NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
+NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120]
 
 MAX_WEIGHT_VEC = [5]
-DRONE_LOAD_VEC = [5, 10]
-DRONE_BATTERY_VEC = [2500, 5000]
+DRONE_LOAD_VEC = [10, 20]
+DRONE_BATTERY_VEC = [2000, 4000]
 
 # Public, non-stub algorithms
-ALGORITHMS_NO_DROP = [0, 1, 2, 3, 4, 5]
-ALGORITHMS_DROP = [10, 11, 12, 13, 14, 15]
+ALGORITHMS_NO_DROP = [1, 2, 3, 4, 5]
+ALGORITHMS_DROP = [11, 12, 13, 14, 15]
 
 # Default parameter values
 DEFAULT_LOG = 0
-DEFAULT_ITERATIONS = 10
-DEFAULT_MAX_LEN_ROAD = 20
+DEFAULT_ITERATIONS = 33
+DEFAULT_MAX_LEN_ROAD = 100
 DEFAULT_HEIGHT = 0.05
 DEFAULT_DISTANCE = 1
 DEFAULT_ENERGY_UNIT_COST = 200
 DEFAULT_DELIVERIES_STARTING_POINT = 0.5
 DEFAULT_ERROR = 10
 DEFAULT_SAVE = 1
-DEFAULT_MAX_DROP_COST = 100
+DEFAULT_DROP_COST = 200
 
 # Choose here: "no_drop", "drop", or "both"
 RUN_MODE = "both"
 
 
-def run_batch(algorithms, max_drop_cost, seed_start=0):
+def run_batch(algorithms, drop_cost, seed_start=0):
     seed = seed_start
     for num_deliveries in NUM_DELIVERIES_VEC:
         for drone_battery in DRONE_BATTERY_VEC:
@@ -42,8 +42,8 @@ def run_batch(algorithms, max_drop_cost, seed_start=0):
                 for drone_load in DRONE_LOAD_VEC:
                     # The seed MUST be the same for each algorithm!
                     for algorithm in algorithms:
-                        # Run exact methods only on the smallest size.
-                        if algorithm in (0, 10) and num_deliveries != 20:
+                        # Run exact methods only on small sizes.
+                        if algorithm in (0, 7, 10, 17) and num_deliveries > 40:
                             continue
 
                         exp_name = (
@@ -68,7 +68,7 @@ def run_batch(algorithms, max_drop_cost, seed_start=0):
                             f"-energy_unit_cost {DEFAULT_ENERGY_UNIT_COST} "
                             f"-deliveries_starting_point {DEFAULT_DELIVERIES_STARTING_POINT} "
                             f"-error {DEFAULT_ERROR} "
-                            f"-max_drop_cost {max_drop_cost} "
+                            f"-max_drop_cost {drop_cost} "
                         )
 
                         print(f"Executing: {cmd}")
@@ -85,8 +85,11 @@ if __name__ == "__main__":
     if RUN_MODE not in {"no_drop", "drop", "both"}:
         raise ValueError("RUN_MODE must be one of: no_drop, drop, both")
 
-    next_seed = 0
-    if RUN_MODE in ("no_drop", "both"):
-        next_seed = run_batch(ALGORITHMS_NO_DROP, max_drop_cost=0, seed_start=next_seed)
-    if RUN_MODE in ("drop", "both"):
-        run_batch(ALGORITHMS_DROP, max_drop_cost=DEFAULT_MAX_DROP_COST, seed_start=next_seed)
+    if RUN_MODE == "no_drop":
+        run_batch(ALGORITHMS_NO_DROP, drop_cost=0, seed_start=0)
+    elif RUN_MODE == "drop":
+        run_batch(ALGORITHMS_DROP, drop_cost=DEFAULT_DROP_COST, seed_start=0)
+    else:
+        # Paired comparison: use the same seed schedule for no-drop and drop.
+        run_batch(ALGORITHMS_NO_DROP, drop_cost=0, seed_start=0)
+        run_batch(ALGORITHMS_DROP, drop_cost=DEFAULT_DROP_COST, seed_start=0)
