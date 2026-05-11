@@ -35,6 +35,12 @@ struct input {
     // load_next_e_decreasing - 7
     // bin_cover_decreasing - 8
     // comp_e_next_load - 9
+    // ilp_drop - 10 (stub)
+    // near_fit_drop - 15 (stub)
+    // e_next_load_decreasing_drop - 16 (stub)
+    // load_next_e_decreasing_drop - 17 (stub)
+    // bin_cover_decreasing_drop - 18 (stub)
+    // comp_e_next_load_drop - 19 (stub)
     int algorithm = 1;
 
     // Number or random instances to be performed (when doing plots)
@@ -71,6 +77,9 @@ struct input {
     double deliveries_starting_point = 0.3;
 
     int error = 10;
+
+    // Drop-energy cost per serviced delivery (0 = no-drop model)
+    double max_drop_cost = 0;
 };
 
 void print_parameters(const input &);

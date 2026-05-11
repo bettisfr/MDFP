@@ -60,6 +60,16 @@ public:
     solution bin_cover_mission_decreasing();
 
     solution comp_e_next_load();
+
+    solution near_fit_drop();
+
+    solution e_next_load_decreasing_drop();
+
+    solution load_next_e_decreasing_drop();
+
+    solution bin_cover_decreasing_drop();
+
+    solution comp_e_next_load_drop();
 };
 
 #endif //ALGORITHMS_H

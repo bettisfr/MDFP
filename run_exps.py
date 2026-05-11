@@ -4,18 +4,19 @@ import os
 # Parameters
 BUILD_DIR = 'cmake-build-release'
 # BUILD_DIR = 'build'
-BIN_FILE = 'atmos'
+BIN_FILE = 'drone_mission_optimizer'
 
 os.makedirs('output', exist_ok=True)
 
 # Parameter vectors
 NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
-# NUM_DELIVERIES_VEC = [20, 40, 60]
 MAX_WEIGHT_VEC = [5]
 DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
-# ALGORITHMS = [0]
-ALGORITHMS = [0, 5, 6, 7, 8, 9]
+# ALGORITHMS = [0, 5, 6, 7, 8, 9]
+# ALGORITHMS = [15, 16, 17, 18, 19]
+ALGORITHMS = [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+
 
 # Default parameter values
 DEFAULT_LOG = 0
@@ -27,6 +28,7 @@ DEFAULT_ENERGY_UNIT_COST = 200
 DEFAULT_DELIVERIES_STARTING_POINT = 0.5
 DEFAULT_ERROR = 10
 DEFAULT_SAVE = 1
+DEFAULT_MAX_DROP_COST = 200
 
 # Seed initialization
 seed = 0
@@ -43,6 +45,8 @@ for num_deliveries in NUM_DELIVERIES_VEC:
                     if algorithm == 0:
                        if num_deliveries > 40:
                            continue
+
+                    max_drop_cost = DEFAULT_MAX_DROP_COST if algorithm >= 10 else 0
 
                     exp_name = f"out_alg{algorithm}_ndel{num_deliveries}_maxw{max_weight}_load{drone_load}_batt{drone_battery}"
                     cmd = (
@@ -63,6 +67,7 @@ for num_deliveries in NUM_DELIVERIES_VEC:
                         f"-energy_unit_cost {DEFAULT_ENERGY_UNIT_COST} "
                         f"-deliveries_starting_point {DEFAULT_DELIVERIES_STARTING_POINT} "
                         f"-error {DEFAULT_ERROR} "
+                        f"-max_drop_cost {max_drop_cost} "
                     )
 
                     print(f"Executing: {cmd}")
