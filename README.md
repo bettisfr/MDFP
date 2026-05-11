@@ -27,10 +27,11 @@ Binary:
 - algorithms: `5,6,7,8,9` (no-drop) and `15,16,17,18,19` (drop)
 - `max_drop_cost = 0` for no-drop algs, `200` for drop algs
 
-## Algorithm IDs (used in scripts)
+## Algorithm IDs
 
 No-drop:
 
+- `0` -> `OPT` (ILP)
 - `5` -> `NF`
 - `6` -> `EL`
 - `7` -> `LE`
@@ -39,11 +40,14 @@ No-drop:
 
 Drop:
 
+- `10` -> `OPT-D` (ILP drop)
 - `15` -> `NF-D`
 - `16` -> `EL-D`
 - `17` -> `LE-D`
 - `18` -> `BC-D`
 - `19` -> `CEL-D`
+
+Note: `run_exps.py` currently runs the heuristic/approximation sets (`5..9` and `15..19`) and does not include `0`/`10` by default.
 
 ## Run Experiments
 

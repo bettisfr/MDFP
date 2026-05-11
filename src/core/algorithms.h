@@ -39,6 +39,7 @@ public:
     solution run_experiment(int);
 
     solution ilp();
+    solution ilp_drop();
 
     solution e_next_load();
 
