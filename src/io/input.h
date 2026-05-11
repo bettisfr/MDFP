@@ -26,15 +26,15 @@ struct input {
     int experiment = 0;
 
     // opt- OPT - 0
-    // energy_next_load - 1
-    // load_next_energy - 2
+    // e_next_load - 1
+    // load_next_e - 2
     // bin_cover - 3
     // bin_cover_mission - 4
-    // alg_near_fit - 5
-    // energy_next_load_decreasing - 6 
-    // load_next_energy_decreasing - 7
+    // near_fit - 5
+    // e_next_load_decreasing - 6 
+    // load_next_e_decreasing - 7
     // bin_cover_decreasing - 8
-    // bin_cover_mission_decreasing - 9
+    // comp_e_next_load - 9
     int algorithm = 1;
 
     // Number or random instances to be performed (when doing plots)
@@ -71,9 +71,6 @@ struct input {
     double deliveries_starting_point = 0.3;
 
     int error = 10;
-
-    // Maximum drop cost per delivery (0 = no drop cost)
-    double max_drop_cost = 0;
 };
 
 void print_parameters(const input &);

@@ -12,20 +12,16 @@ void print_parameters(const input &par) {
     };
 
     map<int, string> algorithm_str = {
-            {0, "ilp"},
-            {1, "near_fit"},
-            {2, "energy_next_load_decreasing"},
-            {3, "load_next_energy_decreasing"},
-            {4, "bin_cover_decreasing"},
-            {5, "bin_cover_mission_decreasing"},
-            {6, "dop_bin"},
-            {10, "ilp_drop"},
-            {11, "near_fit_drop"},
-            {12, "energy_next_load_decreasing_drop"},
-            {13, "load_next_energy_decreasing_drop"},
-            {14, "bin_cover_decreasing_drop"},
-            {15, "bin_cover_mission_decreasing_drop"},
-            {16, "dop_bin_drop"}
+            {0, "OPT (ILP)"},
+            {1, "e_next_load"},
+            {2, "load_next_e"},
+            {3, "bin_cover"},  
+            {4, "bin_cover_mission"},
+            {5, "near_fit"},
+            {6, "e_next_load_decreasing"},
+            {7, "load_next_e_decreasing"},
+            {8, "bin_cover_decreasing"},  
+            {9, "comp_e_next_load"}
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;
@@ -45,7 +41,6 @@ void print_parameters(const input &par) {
     // cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
     cout << "Iterations=" << par.iterations << endl;
-    cout << "Maximum drop cost per delivery=" << par.max_drop_cost << endl;
 
     cout << endl << endl;
 }
@@ -72,7 +67,6 @@ void save_parameters(const input &par) {
     // file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
     file_cfg << "algorithm=" << par.algorithm << endl;
     file_cfg << "iterations=" << par.iterations << endl;
-    file_cfg << "max_drop_cost=" << par.max_drop_cost << endl;
 
     file_cfg << endl;
 
@@ -132,8 +126,6 @@ input load_parameters(input &par) {
                 par.deliveries_starting_point = stod(value);
             } else if (key == "error") {
                 par.error = stod(value);
-            } else if (key == "max_drop_cost") {
-                par.max_drop_cost = stod(value);
             }
 
         }
@@ -191,8 +183,6 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.deliveries_starting_point =  stod(argv[i + 1]);
             } else if (arg == "-error") {
                 par.error = stod(argv[i + 1]);
-            } else if (arg == "-max_drop_cost") {
-                par.max_drop_cost = stod(argv[i + 1]);
             }
 
             // else if (arg == "-energy_per_delivery") {
