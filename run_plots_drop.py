@@ -25,10 +25,11 @@ DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
 # ALGORITHMS = [0, 5, 6, 7, 8, 9]
 # ALGORITHMS = [15, 16, 17, 18, 19]
-ALGORITHMS = [15, 16, 17, 18, 19]
+ALGORITHMS = [15, 16, 17, 18, 19, 10]
 
 
 algorithm_str = {
+    10: "OPT-D",
     15: "NF-D",
     16: "EL-D",
     17: "LE-D",
@@ -37,6 +38,7 @@ algorithm_str = {
 }
 
 algorithm_color = {
+    10: 'black',
     15: 'cyan',
     16: 'red',
     17: 'blue',

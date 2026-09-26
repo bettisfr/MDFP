@@ -1,0 +1,2 @@
+seed,num_deliveries,energy_unit_cost,max_drop_cost,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std,total_load_avg,total_load_std
+3,20,200,0,1356.98,524.765,6.69697,1.04583,9.24434,1.86108

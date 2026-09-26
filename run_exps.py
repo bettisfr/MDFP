@@ -15,7 +15,8 @@ DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
 # ALGORITHMS = [0, 5, 6, 7, 8, 9]
 # ALGORITHMS = [15, 16, 17, 18, 19]
-ALGORITHMS = [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+# ALGORITHMS = [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+ALGORITHMS = [0, 10]
 
 
 # Default parameter values
