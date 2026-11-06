@@ -5,6 +5,7 @@
 #include <iterator>
 #include <iomanip>
 #include <thread>
+#include <cstdlib>
 
 #include "gurobi_c++.h"
 #include "../util/util.h"
@@ -164,6 +165,12 @@ solution algorithms::ilp() {
         model.setObjective(sum_used_drones, GRB_MINIMIZE);
         model.optimize();
 
+        const int status = model.get(GRB_IntAttr_Status);
+        if (status != GRB_OPTIMAL) {
+            cerr << "OPT: Gurobi did not certify optimality (status " << status << ")." << endl;
+            std::exit(EXIT_FAILURE);
+        }
+
         vector<vector<int>> flights;
         for (int j = 0; j < num_drones; j++){
             vector<int> m;
@@ -296,6 +303,12 @@ solution algorithms::ilp_drop() {
 
         model.setObjective(used_drones, GRB_MINIMIZE);
         model.optimize();
+
+        const int status = model.get(GRB_IntAttr_Status);
+        if (status != GRB_OPTIMAL) {
+            cerr << "OPT-D: Gurobi did not certify optimality (status " << status << ")." << endl;
+            std::exit(EXIT_FAILURE);
+        }
 
         vector<vector<int>> flights;
         for (int j = 0; j < num_drones; j++) {
