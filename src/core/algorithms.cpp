@@ -107,16 +107,6 @@ solution algorithms::ilp() {
             model.addConstr(delivery_is_served == 1);
         }
 
-        // constr (3)
-        GRBLinExpr sum_lr;
-        for (int j = 0; j < num_drones; j++){
-            sum_lr = 0;
-            for (int i = 0; i < num_deliveries; i++){
-                sum_lr += x[i][j];
-            }
-            model.addConstr(sum_lr <= num_deliveries * y[j]);   
-        }
-
         // constr (4)
         GRBLinExpr sum_weight;
         for (int j = 0; j < num_drones; j++){
@@ -264,14 +254,6 @@ solution algorithms::ilp_drop() {
                 served += x[i][j];
             }
             model.addConstr(served == 1);
-        }
-
-        for (int j = 0; j < num_drones; j++) {
-            GRBLinExpr assigned = 0;
-            for (int i = 0; i < num_deliveries; i++) {
-                assigned += x[i][j];
-            }
-            model.addConstr(assigned <= num_deliveries * y[j]);
         }
 
         for (int j = 0; j < num_drones; j++) {
