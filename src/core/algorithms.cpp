@@ -679,28 +679,18 @@ solution algorithms::comp_e_next_load() {
             bins_right = dep.next_fit_helper(right_ids);
         }
 
-        vector<int> tail_merge;
-        if (!bins_left.empty() && dep.compute_load(bins_left.back()) < drone_load) {
-            tail_merge = bins_left.back();
-            bins_left.pop_back();
-        }
-        if (!bins_right.empty() && dep.compute_load(bins_right.back()) < drone_load) {
-            tail_merge.insert(tail_merge.end(), bins_right.back().begin(), bins_right.back().end());
-            bins_right.pop_back();
-        }
-
-        vector<vector<int>> merged_bins;
-        if (!tail_merge.empty()) {
-            vector<vector<int>> merged_energy = dep.split_using_energy(tail_merge);
-            for (auto &m : merged_energy) {
-                vector<vector<int>> b = dep.next_fit(m);
-                merged_bins.insert(merged_bins.end(), b.begin(), b.end());
+        if (!bins_left.empty() && !bins_right.empty()) {
+            vector<int> merged = bins_left.back();
+            merged.insert(merged.end(), bins_right.back().rbegin(), bins_right.back().rend());
+            if (dep.compute_load(merged) <= drone_load &&
+                dep.compute_energy(merged) <= dep.get_drone_battery()) {
+                bins_left.back() = std::move(merged);
+                bins_right.pop_back();
             }
         }
 
         flights.insert(flights.end(), bins_left.begin(), bins_left.end());
         flights.insert(flights.end(), bins_right.begin(), bins_right.end());
-        flights.insert(flights.end(), merged_bins.begin(), merged_bins.end());
     }
 
     vector<int> loads;
