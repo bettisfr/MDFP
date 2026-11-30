@@ -70,22 +70,20 @@ void run_experiment(input &par) {
         // Print iteration number on the same line
         cout << "Iteration: " << (i + 1) << "/" << par.iterations << endl;
 
-        algorithms alg(dep);
+        algorithms alg(dep, par.scp_time_limit);
 
-        // auto start_time = high_resolution_clock::now();
-
+        auto start_time = steady_clock::now();
         solution out = alg.run_experiment(par.algorithm);
+        out.running_time = duration<double>(steady_clock::now() - start_time).count();
 
-    
-
-        if (out.total_energy > par.drone_battery) {
-            cerr << "Error: Used energy is=" << out.total_energy << " while total budget is=" << par.drone_battery << endl;
-	        exit(-1);
+        // Every mission must respect the energy budget and the load capacity.
+        for (size_t m = 0; m < out.total_flights.size(); m++) {
+            if (out.energies[m] > par.drone_battery + 1e-6 || out.weights[m] > par.drone_load) {
+                cerr << "Error: mission " << m << " uses energy " << out.energies[m] << " and load " << out.weights[m]
+                     << " (budget " << par.drone_battery << ", capacity " << par.drone_load << ")" << endl;
+                exit(-1);
+            }
         }
-
-        // auto end_time = high_resolution_clock::now();
-        // auto duration = duration_cast<milliseconds>(end_time - start_time);
-        // out.running_time = static_cast<double>(duration.count()) / 1e+3;
 
         if (par.log == 1) {
             cout << endl << out << endl;

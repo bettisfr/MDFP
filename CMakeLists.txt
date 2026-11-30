@@ -37,6 +37,10 @@ set(sources src/core/algorithms.cpp
         src/io/output.h
         src/core/deployment.cpp
         src/core/deployment.h
+        src/core/orienteering.cpp
+        src/core/orienteering.h
+        src/core/set_cover.cpp
+        src/core/set_cover.h
         src/util/util.cpp
         src/util/util.h
         src/main.cpp

@@ -14,6 +14,11 @@ for filename in os.listdir(output_dir):
         df_list.append(df)
 
 final_df = pd.concat(df_list, ignore_index=True)
+
+# Older CSV files have no min_drop_cost column; their drop costs were uniform in [0, max_drop_cost).
+if 'min_drop_cost' not in final_df.columns:
+    final_df['min_drop_cost'] = 0
+final_df['min_drop_cost'] = final_df['min_drop_cost'].fillna(0)
 final_df.to_csv('all.csv')
 
 #exit(1)
@@ -25,7 +30,7 @@ DRONE_LOAD_VEC = [5, 10]
 DRONE_BATTERY_VEC = [2500, 5000]
 # ALGORITHMS = [0, 5, 6, 7, 8, 9]
 # ALGORITHMS = [15, 16, 17, 18, 19]
-ALGORITHMS = [5, 6, 7, 8, 9, 0]
+ALGORITHMS = [5, 6, 7, 8, 11, 9, 0]
 
 
 algorithm_str = {
@@ -35,6 +40,7 @@ algorithm_str = {
     7: "LE",
     8: "BC",
     9: "CEL",
+    11: "BC-OPT",
 }
 
 algorithm_color = {
@@ -44,6 +50,7 @@ algorithm_color = {
     7: 'blue',
     8: 'green',
     9: 'orange',
+    11: 'darkgreen',
 }
 
 os.makedirs('plots', exist_ok=True)
@@ -86,7 +93,7 @@ for metric_avg, metric_std, metric_label in metrics:
                     if algo_data.empty:
                         continue
 
-                    linestyle = '--' if algorithm in [6, 7, 8, 9] else '-'
+                    linestyle = '--' if algorithm in [6, 7, 8, 9, 11] else '-'
 
                     ax.errorbar(
                             algo_data['num_deliveries'],

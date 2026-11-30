@@ -22,7 +22,11 @@ struct solution {
     vector<double> energies;
     vector<int> weights;
 
-    // double running_time = -1;
+    // Running time of the algorithm, in seconds.
+    double running_time = 0;
+    // True if an exact solver proved optimality (the ILPs, or the SCP of BIN-COVER-OPT).
+    bool proven_optimal = false;
+
 
     friend ostream &operator<<(ostream &os, const solution &out) {
         // os << "Total profit=" << out.total_profit << endl;
@@ -40,7 +44,7 @@ struct solution {
 
             i++;
         }
-        // os << "Running time: " << out.running_time << endl;
+        os << "Running time=" << out.running_time << " s" << endl;
 
         return os;
     }

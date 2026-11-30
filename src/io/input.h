@@ -41,6 +41,9 @@ struct input {
     // load_next_e_decreasing_drop - 17 (stub)
     // bin_cover_decreasing_drop - 18 (stub)
     // comp_e_next_load_drop - 19 (stub)
+    // bin_cover_opt - 11 (BIN-COVER with exact SCP)
+    // dop_bin - 20
+    // bin_cover_opt_drop - 21 (BIN-COVER with exact SCP, drop costs)
     int algorithm = 1;
 
     // Number or random instances to be performed (when doing plots)
@@ -78,8 +81,15 @@ struct input {
 
     int error = 10;
 
-    // Drop-energy cost per serviced delivery (0 = no-drop model)
+    // Drop-energy cost of every pylon, drawn uniformly from [min_drop_cost, max_drop_cost].
+    // max_drop_cost = 0: no drop cost (MDFP-A).
+    // min_drop_cost = max_drop_cost > 0: constant drop cost (MDFP-CD).
+    // min_drop_cost < max_drop_cost: arbitrary drop costs (MDFP-AD).
+    double min_drop_cost = 0;
     double max_drop_cost = 0;
+
+    // Time limit in seconds for the exact SCP of BIN-COVER-OPT (0 = no limit)
+    double scp_time_limit = 0;
 };
 
 void print_parameters(const input &);

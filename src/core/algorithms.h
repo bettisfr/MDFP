@@ -20,6 +20,13 @@ private:
     deployment dep;
     solution sol;
 
+    // Time limit (seconds, 0 = none) for the exact SCP of BIN-COVER-OPT.
+    double scp_time_limit;
+
+    solution comp_e_next_load_impl(bool with_drop);
+
+    solution bin_cover_impl(bool with_drop, bool exact_scp);
+
     vector<function<solution(algorithms &)>> algorithm_functions = {
             &algorithms::ilp, // 0
             &algorithms::e_next_load, // 1
@@ -34,7 +41,7 @@ private:
     };
 
 public:
-    explicit algorithms(const deployment&);    
+    explicit algorithms(const deployment&, double scp_time_limit = 0);
 
     solution run_experiment(int);
 
@@ -71,6 +78,12 @@ public:
     solution bin_cover_decreasing_drop();
 
     solution comp_e_next_load_drop();
+
+    solution dop_bin();
+
+    solution bin_cover_opt();
+
+    solution bin_cover_opt_drop();
 };
 
 #endif //ALGORITHMS_H

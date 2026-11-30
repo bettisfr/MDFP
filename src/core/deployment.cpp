@@ -13,6 +13,20 @@ double numpy(mt19937 &g) {
     return value;
 }
 
+// Drop cost of one pylon: 0 without drop costs, min_drop when the cost is constant,
+// and uniform in [min_drop, max_drop) otherwise. A random number is drawn only in the
+// last case, so instances without drop costs and with a constant drop cost have the
+// same positions and loads for the same seed.
+double draw_drop_cost(mt19937 &g, double min_drop, double max_drop) {
+    if (max_drop <= 0) {
+        return 0.0;
+    }
+    if (min_drop == max_drop) {
+        return min_drop;
+    }
+    return min_drop + numpy(g) * (max_drop - min_drop);
+}
+
 deployment::deployment(const input &par) {
     // creating random instance by using par.seed
     const int seed = par.seed;
@@ -37,7 +51,12 @@ deployment::deployment(const input &par) {
     drone_battery = par.drone_battery;
     drone_load = par.drone_load;
 
-    double max_drop = par.max_drop_cost;
+    const double min_drop = par.min_drop_cost;
+    const double max_drop = par.max_drop_cost;
+    if (min_drop < 0 || (max_drop > 0 && min_drop > max_drop)) {
+        cerr << "Error: drop costs need 0 <= min_drop_cost <= max_drop_cost." << endl;
+        exit(-1);
+    }
 
     for (int i = 1; i <= num_deliveries; i++) {
         int weight = static_cast<int>(numpy(g) * max_load) + 1;
@@ -49,7 +68,7 @@ deployment::deployment(const input &par) {
         launches.push_back(delivery_location);
         rendezvouses.push_back(delivery_location);
         weights.push_back(weight);
-        drop_costs.push_back(max_drop > 0 ? numpy(g) * max_drop : 0.0);
+        drop_costs.push_back(draw_drop_cost(g, min_drop, max_drop));
     }
 }
 
@@ -230,6 +249,28 @@ vector<int> deployment::greedy_set_cover(vector<vector<int>> subsets, vector<int
 }
 
 
+// The missions selected by a set cover may overlap. Keep every pylon only in the
+// first mission (in selection order) that contains it. Removing pylons keeps a
+// mission load and energy feasible, and no mission becomes empty because the
+// greedy set cover selects a mission only if it covers a new pylon.
+vector<vector<int>> deployment::remove_duplicates(const vector<vector<int>> &flights) const {
+    vector<bool> served(num_deliveries, false);
+    vector<vector<int>> result;
+    for (const auto &f : flights) {
+        vector<int> m;
+        for (int id : f) {
+            if (!served[id]) {
+                served[id] = true;
+                m.push_back(id);
+            }
+        }
+        if (!m.empty()) {
+            result.push_back(m);
+        }
+    }
+    return result;
+}
+
 vector<vector<int>> deployment::compute_energy_feasible_flights(){
     // sort deliverixe base on x
     vector<pair<double, int>> delivery_point_id;
@@ -246,20 +287,20 @@ vector<vector<int>> deployment::compute_energy_feasible_flights(){
     double available_energy = compute_remaining_energy();
     vector<vector<int>> flights;
 
+    // Every set of consecutive pylons {i,...,j} whose span is energy feasible.
+    // The flying energy depends only on the span x_j - x_i, so it is not accumulated.
     for (int i = 0; i < ids.size(); i++){
         vector<int> m;
         m.push_back(ids[i]);
         flights.push_back(m);
-        double used_energy = 0;
         for (int j = i+1; j < ids.size(); j++){
-            double energy = (delivery_points[ids[j]] - delivery_points[ids[i]]) * energy_unit_cost;
-            if (energy + used_energy <= available_energy){
+            double span_energy = (delivery_points[ids[j]] - delivery_points[ids[i]]) * energy_unit_cost;
+            if (span_energy <= available_energy){
                 m.push_back(ids[j]);
                 flights.push_back(m);
-                used_energy += energy;
             } else {
                 break;
-            }  
+            }
         }
     }
 

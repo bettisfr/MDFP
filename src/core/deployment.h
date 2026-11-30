@@ -39,6 +39,8 @@ public:
 
     [[nodiscard]] vector<int> greedy_set_cover(vector<vector<int>>, vector<int>);
 
+    [[nodiscard]] vector<vector<int>> remove_duplicates(const vector<vector<int>> &) const;
+
     [[nodiscard]] vector<vector<int>> next_fit_helper(vector<int>);
 
     [[nodiscard]] vector<vector<int>> next_fit(vector<int>);

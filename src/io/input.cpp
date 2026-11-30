@@ -23,11 +23,14 @@ void print_parameters(const input &par) {
             {8, "bin_cover_decreasing"},  
             {9, "comp_e_next_load"},
             {10, "ilp_drop"},
+            {11, "bin_cover_opt"},
             {15, "near_fit_drop"},
             {16, "e_next_load_decreasing_drop"},
             {17, "load_next_e_decreasing_drop"},
             {18, "bin_cover_decreasing_drop"},
-            {19, "comp_e_next_load_drop"}
+            {19, "comp_e_next_load_drop"},
+            {20, "dop_bin"},
+            {21, "bin_cover_opt_drop"}
     };
 
     cout << "Experiment=" << par.experiment << " (" << experiment_str[par.experiment] << ")" << endl << endl;
@@ -47,7 +50,9 @@ void print_parameters(const input &par) {
     // cout << "Energy per delivery=" << par.energy_per_delivery << endl;
     cout << "Algorithm=" << algorithm_str[par.algorithm] << endl;
     cout << "Iterations=" << par.iterations << endl;
+    cout << "Min drop cost=" << par.min_drop_cost << endl;
     cout << "Max drop cost=" << par.max_drop_cost << endl;
+    cout << "SCP time limit=" << par.scp_time_limit << endl;
 
     cout << endl << endl;
 }
@@ -74,7 +79,9 @@ void save_parameters(const input &par) {
     // file_cfg << "energy_per_delivery=" << par.energy_per_delivery << endl;
     file_cfg << "algorithm=" << par.algorithm << endl;
     file_cfg << "iterations=" << par.iterations << endl;
+    file_cfg << "min_drop_cost=" << par.min_drop_cost << endl;
     file_cfg << "max_drop_cost=" << par.max_drop_cost << endl;
+    file_cfg << "scp_time_limit=" << par.scp_time_limit << endl;
 
     file_cfg << endl;
 
@@ -134,8 +141,12 @@ input load_parameters(input &par) {
                 par.deliveries_starting_point = stod(value);
             } else if (key == "error") {
                 par.error = stod(value);
+            } else if (key == "min_drop_cost") {
+                par.min_drop_cost = stod(value);
             } else if (key == "max_drop_cost") {
                 par.max_drop_cost = stod(value);
+            } else if (key == "scp_time_limit") {
+                par.scp_time_limit = stod(value);
             }
 
         }
@@ -193,8 +204,12 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.deliveries_starting_point =  stod(argv[i + 1]);
             } else if (arg == "-error") {
                 par.error = stod(argv[i + 1]);
+            } else if (arg == "-min_drop_cost") {
+                par.min_drop_cost = stod(argv[i + 1]);
             } else if (arg == "-max_drop_cost") {
                 par.max_drop_cost = stod(argv[i + 1]);
+            } else if (arg == "-scp_time_limit") {
+                par.scp_time_limit = stod(argv[i + 1]);
             }
 
             // else if (arg == "-energy_per_delivery") {
