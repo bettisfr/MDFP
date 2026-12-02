@@ -4,6 +4,7 @@ void print_parameters(const input &par) {
     cout << "Save=" << par.save << endl;
     cout << "Seed=" << par.seed << endl;
     cout << "Experiment name=" << par.exp_name << endl;
+    cout << "Output directory=" << par.output_dir << endl;
 
     map<int, string> experiment_str = {
             {0, "Default parameters"},
@@ -82,6 +83,7 @@ void save_parameters(const input &par) {
     file_cfg << "min_drop_cost=" << par.min_drop_cost << endl;
     file_cfg << "max_drop_cost=" << par.max_drop_cost << endl;
     file_cfg << "scp_time_limit=" << par.scp_time_limit << endl;
+    file_cfg << "output_dir=" << par.output_dir << endl;
 
     file_cfg << endl;
 
@@ -147,6 +149,8 @@ input load_parameters(input &par) {
                 par.max_drop_cost = stod(value);
             } else if (key == "scp_time_limit") {
                 par.scp_time_limit = stod(value);
+            } else if (key == "output_dir") {
+                par.output_dir = value;
             }
 
         }
@@ -210,6 +214,8 @@ input read_parameters(input &par, int argc, char *argv[]) {
                 par.max_drop_cost = stod(argv[i + 1]);
             } else if (arg == "-scp_time_limit") {
                 par.scp_time_limit = stod(argv[i + 1]);
+            } else if (arg == "-output_dir") {
+                par.output_dir = argv[i + 1];
             }
 
             // else if (arg == "-energy_per_delivery") {

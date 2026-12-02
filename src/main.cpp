@@ -58,7 +58,10 @@ void run_experiment(input &par) {
 
     vector<solution> outputs;
     for (int i = 0; i < par.iterations; i++) {
-        // Use a different seed per iteration so each run generates a distinct instance.
+        // The random generators of deployment are static and seeded once per process with par.seed,
+        // so the per-iteration seed below is not used to generate instances: each iteration simply
+        // continues the same random stream. Every algorithm run with the same par.seed therefore sees
+        // the same sequence of instances.
         input par_iter = par;
         par_iter.seed = par.seed + i;
         // Deployment creation with respect to the input parameters
@@ -76,10 +79,32 @@ void run_experiment(input &par) {
         solution out = alg.run_experiment(par.algorithm);
         out.running_time = duration<double>(steady_clock::now() - start_time).count();
 
-        // Every mission must respect the energy budget and the load capacity.
+        // Every pylon must be served by exactly one mission.
+        vector<int> times_served(dep.get_num_deliveries(), 0);
+        for (const auto &mission: out.total_flights) {
+            for (int id: mission) {
+                if (id < 0 || id >= dep.get_num_deliveries()) {
+                    cerr << "Error: mission serves unknown pylon " << id << endl;
+                    exit(-1);
+                }
+                times_served[id]++;
+            }
+        }
+        for (int id = 0; id < dep.get_num_deliveries(); id++) {
+            if (times_served[id] != 1) {
+                cerr << "Error: pylon " << id << " is served " << times_served[id] << " times" << endl;
+                exit(-1);
+            }
+        }
+
+        // Every mission must respect the energy budget and the load capacity. Both are recomputed
+        // from the instance rather than taken from the algorithm. Without drop costs, every drop
+        // cost is 0 and compute_energy_cost coincides with compute_energy.
         for (size_t m = 0; m < out.total_flights.size(); m++) {
-            if (out.energies[m] > par.drone_battery + 1e-6 || out.weights[m] > par.drone_load) {
-                cerr << "Error: mission " << m << " uses energy " << out.energies[m] << " and load " << out.weights[m]
+            const double energy = dep.compute_energy_cost(out.total_flights[m]);
+            const int load = dep.compute_load(out.total_flights[m]);
+            if (energy > par.drone_battery + 1e-6 || load > par.drone_load) {
+                cerr << "Error: mission " << m << " uses energy " << energy << " and load " << load
                      << " (budget " << par.drone_battery << ", capacity " << par.drone_load << ")" << endl;
                 exit(-1);
             }

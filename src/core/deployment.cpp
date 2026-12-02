@@ -14,9 +14,8 @@ double numpy(mt19937 &g) {
 }
 
 // Drop cost of one pylon: 0 without drop costs, min_drop when the cost is constant,
-// and uniform in [min_drop, max_drop) otherwise. A random number is drawn only in the
-// last case, so instances without drop costs and with a constant drop cost have the
-// same positions and loads for the same seed.
+// and uniform in [min_drop, max_drop) otherwise. g is a generator used only for drop
+// costs, so for the same seed the positions and loads do not depend on the drop setting.
 double draw_drop_cost(mt19937 &g, double min_drop, double max_drop) {
     if (max_drop <= 0) {
         return 0.0;
@@ -32,6 +31,11 @@ deployment::deployment(const input &par) {
     const int seed = par.seed;
     // This must be static otherwise during the next iteration "g" will be recreated, while if static it remains alive
     static mt19937 g(seed);
+    // Separate stream for the drop costs, so drawing them does not shift the positions and loads.
+    static mt19937 g_drop = [seed] {
+        seed_seq seq{seed, 1};
+        return mt19937(seq);
+    }();
     double deliveries_starting_point = par.deliveries_starting_point;
     int error = par.error;
     double range = deliveries_starting_point/error;
@@ -68,7 +72,7 @@ deployment::deployment(const input &par) {
         launches.push_back(delivery_location);
         rendezvouses.push_back(delivery_location);
         weights.push_back(weight);
-        drop_costs.push_back(draw_drop_cost(g, min_drop, max_drop));
+        drop_costs.push_back(draw_drop_cost(g_drop, min_drop, max_drop));
     }
 }
 

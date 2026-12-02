@@ -1,0 +1,3 @@
+seed,num_deliveries,energy_unit_cost,min_drop_cost,max_drop_cost,total_energy_avg,total_energy_std,total_flights_avg,total_flights_std,total_load_avg,total_load_std,running_time_avg,running_time_std,proven_optimal_runs,scp_time_limit,remaining_load_avg,remaining_load_std,remaining_energy_avg,remaining_energy_std,pylons_per_mission_avg,pylons_per_mission_std
+1,20,200,200,200,1953.24,412.197,6.42424,0.830298,9.26415,1.22611,0.821483,0.156368,33,600,0.735849,1.22611,546.763,412.197,3.11321,0.942124
+5,40,200,200,200,1927.22,423.219,12.2424,1.17341,9.65594,0.81727,17.8166,8.56039,33,600,0.344059,0.81727,572.784,423.219,3.26733,0.798772

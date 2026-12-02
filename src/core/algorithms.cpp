@@ -187,7 +187,7 @@ solution algorithms::ilp() {
         for (int j = 0; j < num_drones; j++){
             vector<int> m;
             for (int i = 0; i < num_deliveries; i++){
-                if (x[i][j].get(GRB_DoubleAttr_X) == 1){
+                if (x[i][j].get(GRB_DoubleAttr_X) > 0.5){
                     m.push_back(i);
                 }
             }
@@ -327,7 +327,7 @@ solution algorithms::ilp_drop() {
         for (int j = 0; j < num_drones; j++) {
             vector<int> mission;
             for (int i = 0; i < num_deliveries; i++) {
-                if (x[i][j].get(GRB_DoubleAttr_X) == 1) {
+                if (x[i][j].get(GRB_DoubleAttr_X) > 0.5) {
                     mission.push_back(i);
                 }
             }

@@ -1,3 +1,5 @@
+#include <filesystem>
+
 #include "output.h"
 #include "../util/util.h"
 
@@ -7,7 +9,8 @@ void save_output(const input &par, const vector<solution> &results) {
     if (par.max_drop_cost > 0) {
         suffix = (par.min_drop_cost == par.max_drop_cost) ? "_cd.csv" : "_ad.csv";
     }
-    string filename = "output/" + par.exp_name + suffix;
+    filesystem::create_directories(par.output_dir);
+    string filename = par.output_dir + "/" + par.exp_name + suffix;
     ofstream file(filename, ofstream::out | ofstream::trunc);
 
     double total_load_avg = 0, total_load_std = 0;

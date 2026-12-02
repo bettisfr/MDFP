@@ -1,14 +1,23 @@
+import argparse
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-output_dir = 'output'
+parser = argparse.ArgumentParser(description='Plot the number of drones of every algorithm.')
+parser.add_argument('--results-dir', default='results-dam', help='directory of the out_*.csv files')
+parser.add_argument('--loads', type=int, nargs='+', default=None,
+                    help='loads to plot, one row each (default: every load in the results)')
+parser.add_argument('--plots-dir', default=None, help='directory of the plots (default: <results-dir>/plots)')
+args = parser.parse_args()
+output_dir = args.results_dir
+plots_dir = args.plots_dir or os.path.join(output_dir, 'plots')
 
 df_list = []
 
+# Only the per-experiment files; the results directory also holds the aggregated all.csv, which would duplicate rows.
 for filename in os.listdir(output_dir):
-    if filename.endswith('.csv'):
+    if filename.startswith('out_') and filename.endswith('.csv'):
         file_path = os.path.join(output_dir, filename)
         df = pd.read_csv(file_path)
         df_list.append(df)
@@ -19,14 +28,15 @@ final_df = pd.concat(df_list, ignore_index=True)
 if 'min_drop_cost' not in final_df.columns:
     final_df['min_drop_cost'] = 0
 final_df['min_drop_cost'] = final_df['min_drop_cost'].fillna(0)
-final_df.to_csv('all.csv')
+final_df.to_csv(os.path.join(output_dir, 'all.csv'))
 
 #exit(1)
 
 # Parameter vectors
 NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 MAX_WEIGHT_VEC = [5]
-DRONE_LOAD_VEC = [5, 10]
+# One row of plots per load present in the results (e.g., L = 5, 10, 20).
+DRONE_LOAD_VEC = args.loads or sorted(final_df['drone_load'].unique().tolist())
 DRONE_BATTERY_VEC = [2500, 5000]
 # ALGORITHMS = [0, 5, 6, 7, 8, 9]
 # ALGORITHMS = [15, 16, 17, 18, 19]
@@ -53,7 +63,7 @@ algorithm_color = {
     11: 'darkgreen',
 }
 
-os.makedirs('plots', exist_ok=True)
+os.makedirs(plots_dir, exist_ok=True)
 
 sns.set_theme(style="whitegrid", rc={
     "axes.edgecolor": "black",   # Set outer border to black
@@ -63,16 +73,21 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 # Define the metrics to plot
+# (average column, std column or None, file label, y-axis label, y-limits or None, y-axis sharing).
+# The per-mission statistics are averages over all missions of all runs; their std is the spread of
+# the individual missions, not the uncertainty of the average, so no error bars are drawn for them.
 metrics = [
-    #('total_load_avg', 'total_load_std', 'Total Load'),
-    #('total_energy_avg', 'total_energy_std', 'Remaining Energy'),
-    ('total_flights_avg', 'total_flights_std', 'Total Flights'),
+    ('total_flights_avg', 'total_flights_std', 'Total Flights', 'Number of drones', (-5, 180), True),
+    ('remaining_load_avg', None, 'Remaining Load', 'Remaining capacity (kg)', None, True),
+    ('remaining_energy_avg', None, 'Remaining Energy', 'Remaining energy (kJ)', None, 'col'),
+    ('pylons_per_mission_avg', None, 'Pylons Per Mission', 'Served pylons per mission', None, True),
 ]
 
-for metric_avg, metric_std, metric_label in metrics:
+for metric_avg, metric_std, metric_label, y_label, y_lim, share_y in metrics:
     mode_df = final_df[final_df["max_drop_cost"] == 0]
     for max_weight in MAX_WEIGHT_VEC:
-        fig, axes = plt.subplots(2, 2, figsize=(6, 4.5), sharex=True, sharey=True)
+        fig, axes = plt.subplots(len(DRONE_LOAD_VEC), len(DRONE_BATTERY_VEC), figsize=(6, 0.6 + 1.95 * len(DRONE_LOAD_VEC)),
+                                     sharex=True, sharey=share_y, squeeze=False)
         for row_idx, drone_load in enumerate(DRONE_LOAD_VEC):
             for col_idx, drone_battery in enumerate(DRONE_BATTERY_VEC):
                 ax = axes[row_idx, col_idx]
@@ -98,7 +113,7 @@ for metric_avg, metric_std, metric_label in metrics:
                     ax.errorbar(
                             algo_data['num_deliveries'],
                             algo_data[metric_avg],
-                            yerr=algo_data[metric_std],
+                            yerr=algo_data[metric_std] if metric_std else None,
                             label=algorithm_str[algorithm],
                             fmt='o',
                             capsize=3,
@@ -112,16 +127,21 @@ for metric_avg, metric_std, metric_label in metrics:
                     if row_idx == len(DRONE_LOAD_VEC) - 1:
                         ax.set_xlabel('Number of service points',fontsize=10)
                     if col_idx == 0:
-                        ax.set_ylabel('Number of drones',fontsize=10)
+                        ax.set_ylabel(y_label, fontsize=10)
                     ax.tick_params(axis='both', which='major', labelsize=8)
-                    ax.set_xticks(NUM_DELIVERIES_VEC)
-                    ax.set_ylim(-5, 180)
+                    # Panels with their own y-axis leave less width: label every other n.
+                    ax.set_xticks(NUM_DELIVERIES_VEC[1::2] if share_y == 'col' else NUM_DELIVERIES_VEC)
+                    if y_lim:
+                        ax.set_ylim(*y_lim)
 
         handles, labels = axes[0, 0].get_legend_handles_labels()
-        fig.legend(handles, labels, loc='upper center', ncol=10, fontsize=8)
-        fig.tight_layout(rect=[0, 0, 1, 0.96])
+        # One legend row for up to 7 entries, otherwise two rows.
+        legend_cols = len(handles) if len(handles) <= 7 else (len(handles) + 1) // 2
+        legend_rows = (len(handles) + legend_cols - 1) // legend_cols
+        fig.legend(handles, labels, loc='upper center', ncol=legend_cols, fontsize=8)
+        fig.tight_layout(rect=[0, 0, 1, 1 - 0.2 * legend_rows / (0.6 + 1.95 * len(DRONE_LOAD_VEC))])
 
-        plot_filename = f"plots/{metric_label.lower().replace(' ', '_')}_l{max_weight}_no_drop_2x2.pdf"
+        plot_filename = f"{plots_dir}/{metric_label.lower().replace(' ', '_')}_l{max_weight}_no_drop_{len(DRONE_LOAD_VEC)}x{len(DRONE_BATTERY_VEC)}.pdf"
         plt.savefig(plot_filename)
         plt.close()
         print(f"Plot saved to {plot_filename}")

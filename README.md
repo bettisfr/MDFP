@@ -28,7 +28,7 @@ Binary:
 - no-drop algorithms run without drop costs; drop algorithms run on both drop settings:
   - constant drop cost (MDFP-CD): `min_drop_cost = max_drop_cost = 200`
   - arbitrary drop costs (MDFP-AD): uniform in `[min_drop_cost, max_drop_cost] = [100, 300]`
-- ILPs (`0`, `10`) only for `n <= 40`
+- ILPs (`0`, `10`) only for `n <= 40` with `E = 2500`, and for `n <= 20` with `E = 5000`
 
 ## Drop Costs
 
@@ -38,7 +38,7 @@ Each pylon gets a drop cost drawn from `[min_drop_cost, max_drop_cost]`:
 - `min_drop_cost = max_drop_cost > 0`: constant drop cost (MDFP-CD)
 - `min_drop_cost < max_drop_cost`: uniform drop costs (MDFP-AD)
 
-For the same seed, instances without drop costs and with a constant drop cost have the same pylon positions and loads.
+Drop costs are drawn from their own random stream, so for the same seed all three settings have the same pylon positions and loads.
 Output files end with `.csv`, `_cd.csv`, or `_ad.csv`, respectively.
 
 ## Algorithm IDs
@@ -78,32 +78,28 @@ Note: choose the algorithms to run with `ALGORITHMS` in `run_exps.py`.
 ## Run Experiments
 
 ```bash
-python3 run_exps.py
+python3 run_exps.py --drop-settings cd --output-dir results-dam --skip-existing
 ```
 
-Outputs are written in `output/`.
+Options: `--algorithms` (ids, default all), `--drop-settings` (`cd`, `ad`; default both), `--loads` (default `5 10 20`),
+`--output-dir` (default `results-dam`), and `--skip-existing` to resume an interrupted grid.
+Every `(n, E, L)` configuration has its own seed, shared by all algorithms and drop settings.
+Loads are grouped in blocks (`DRONE_LOAD_BLOCKS`); adding a block does not change the seeds of the earlier ones.
 
 ## Generate Plots
 
-No-drop:
-
 ```bash
 python3 run_plots_no_drop.py
-```
-
-Drop:
-
-```bash
 python3 run_plots_drop.py
 ```
 
-Generated PDFs:
+Both scripts read the `out_*.csv` files of `--results-dir` (default `results-dam`), write `all.csv` there,
+and save the plots in `--plots-dir` (default `<results-dir>/plots`), with one row per load and one column per battery.
+`--loads` restricts the rows to some loads (default: every load in the results), e.g. `--loads 5 10`:
 
-- `plots/total_flights_l5_no_drop_2x2.pdf`
-- `plots/total_flights_l5_drop_cd_2x2.pdf` (constant drop cost)
-- `plots/total_flights_l5_drop_ad_2x2.pdf` (arbitrary drop costs)
-
-Both scripts also produce `all.csv` at repo root.
+- `total_flights_l5_no_drop_<rows>x<cols>.pdf`
+- `total_flights_l5_drop_cd_<rows>x<cols>.pdf` (constant drop cost)
+- `total_flights_l5_drop_ad_<rows>x<cols>.pdf` (arbitrary drop costs; skipped if there are no results)
 
 ## Generate LaTeX CSV
 
@@ -111,7 +107,17 @@ Both scripts also produce `all.csv` at repo root.
 python3 run_latex_csv.py
 ```
 
-This creates per-(algorithm, load, battery, drop setting) CSV files in `latex_csv/` (suffix `_cd` or `_ad` for drop costs) from `output/all.csv` (fallback: `all.csv`).
+This creates per-(algorithm, load, battery, drop setting) CSV files (suffix `_cd` or `_ad` for drop costs) in `--latex-dir`
+(default `<results-dir>/latex_csv`), directly from the `out_*.csv` files of `--results-dir` (default `results-dam`).
+
+## Per-Mission Statistics Table
+
+```bash
+python3 run_mission_stats.py --n 200
+```
+
+Writes `<results-dir>/mission_stats_n<n>.tex`: a LaTeX table with the average remaining payload capacity, remaining energy,
+and number of served pylons per mission of NF, EL, CEL, LE, and BC, without drop costs and with the constant drop cost.
 
 ## Main Files
 

@@ -1,21 +1,16 @@
+import argparse
 import pandas as pd
 import os
 
-def get_latex_csv():
-    # for sake of simplicity, I write it hardcoded.
-    pth = os.path.join('output', 'all.csv')
-    dst = os.path.join('latex_csv')
+def get_latex_csv(results_dir, dst):
+    # Read the per-experiment files directly; an aggregated all.csv may be stale.
+    src = results_dir
     os.makedirs(dst, exist_ok=True)
 
-    if not os.path.exists(pth):
-        # Backward compatibility with older layout.
-        pth_legacy = os.path.join('all.csv')
-        if os.path.exists(pth_legacy):
-            pth = pth_legacy
-        else:
-            raise FileNotFoundError(f"Missing input CSV: {pth}")
-
-    org_csv = pd.read_csv(pth)
+    files = [os.path.join(src, f) for f in sorted(os.listdir(src)) if f.startswith('out_') and f.endswith('.csv')]
+    if not files:
+        raise FileNotFoundError(f"No out_*.csv files in {src}")
+    org_csv = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
     # Older CSV files have no min_drop_cost column; their drop costs were uniform in [0, max_drop_cost).
     if 'min_drop_cost' not in org_csv.columns:
         org_csv['min_drop_cost'] = 0
@@ -44,4 +39,8 @@ def get_latex_csv():
 
 if __name__ == '__main__':
     print("Conversion to LaTeX oriented CSV.")
-    get_latex_csv()
+    parser = argparse.ArgumentParser(description='Convert the results to one CSV per curve for pgfplots.')
+    parser.add_argument('--results-dir', default='results-dam', help='directory of the out_*.csv files')
+    parser.add_argument('--latex-dir', default=None, help='output directory (default: <results-dir>/latex_csv)')
+    args = parser.parse_args()
+    get_latex_csv(args.results_dir, args.latex_dir or os.path.join(args.results_dir, 'latex_csv'))

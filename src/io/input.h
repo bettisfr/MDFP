@@ -52,6 +52,9 @@ struct input {
     // Name of the experiment (just a string to be used when loading/saving)
     string exp_name = "default";
 
+    // Directory where the output CSV is written
+    string output_dir = "output";
+
     // Number of deliveries
     int num_deliveries = 40;
 
