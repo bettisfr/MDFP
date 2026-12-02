@@ -94,7 +94,7 @@ python3 run_plots_drop.py
 ```
 
 Both scripts read the `out_*.csv` files of `--results-dir` (default `results-dam`), write `all.csv` there,
-and save the plots in `--plots-dir` (default `<results-dir>/plots`), with one row per load and one column per battery.
+and save the plots in `--plots-dir` (default `<results-dir>/plots`), with one row per battery and one column per load.
 `--loads` restricts the rows to some loads (default: every load in the results), e.g. `--loads 5 10`:
 
 - `total_flights_l5_no_drop_<rows>x<cols>.pdf`
@@ -127,5 +127,6 @@ and number of served pylons per mission of NF, EL, CEL, LE, and BC, without drop
 - `src/io/input.cpp`: CLI parsing + algorithm labels
 - `src/io/output.cpp`: CSV schema/export
 - `run_exps.py`: batch experiment driver
-- `run_plots_no_drop.py`, `run_plots_drop.py`: plotting scripts
+- `run_plots_no_drop.py`, `run_plots_drop.py`: plotting scripts (number of drones, remaining capacity, remaining energy, and pylons per mission)
+- `plot_common.py`: loading of the results and plot style shared by the plotting scripts (that of the paper's pgfplots figures)
 - `run_latex_csv.py`: LaTeX CSV conversion
