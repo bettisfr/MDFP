@@ -25,7 +25,7 @@ private:
 
     solution comp_e_next_load_impl(bool with_drop);
 
-    solution bin_cover_impl(bool with_drop, bool exact_scp);
+    solution bin_cover_impl(bool with_drop, bool exact_scp, bool next_fit_bpp = false);
 
     vector<function<solution(algorithms &)>> algorithm_functions = {
             &algorithms::ilp, // 0
@@ -82,6 +82,8 @@ public:
     solution dop_bin();
 
     solution bin_cover_opt();
+
+    solution bin_cover_opt_next_fit();
 
     solution bin_cover_opt_drop();
 };

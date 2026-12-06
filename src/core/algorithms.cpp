@@ -46,6 +46,9 @@ solution algorithms::run_experiment(int algorithm) {
     if (algorithm == 11) {
         return bin_cover_opt();
     }
+    if (algorithm == 12) {
+        return bin_cover_opt_next_fit();
+    }
     if (algorithm == 20) {
         return dop_bin();
     }
@@ -814,19 +817,19 @@ solution algorithms::comp_e_next_load_drop() {
     return comp_e_next_load_impl(true);
 }
 
-// BIN-COVER (Algorithm 4 of the paper) with FIRST-FIT-DECREASING as the BPP algorithm.
-// with_drop selects E^+ instead of E. exact_scp solves the SCP to optimality with Gurobi
-// (warm-started with the greedy cover) instead of greedily.
+// BIN-COVER (Algorithm 4 of the paper). The BPP algorithm is FIRST-FIT-DECREASING, or NEXT-FIT
+// (on the pylons sorted by x) if next_fit_bpp is set. with_drop selects E^+ instead of E.
+// exact_scp solves the SCP to optimality with Gurobi (warm-started with the greedy cover) instead of greedily.
 // 1. Generate every energy-feasible mission of consecutive pylons.
 // 2. Split each of them into load-feasible bins; all bins form the candidate family B.
 // 3. Select a subfamily of B covering all pylons (Set Cover Problem).
 // 4. Keep every pylon only in the first selected mission that contains it.
-solution algorithms::bin_cover_impl(bool with_drop, bool exact_scp) {
+solution algorithms::bin_cover_impl(bool with_drop, bool exact_scp, bool next_fit_bpp) {
     vector<vector<int>> energy_feasible = with_drop ? dep.compute_energy_feasible_flights_cost()
                                                     : dep.compute_energy_feasible_flights();
     vector<vector<int>> candidates;
     for (const auto &m: energy_feasible) {
-        for (auto &b: dep.first_fit_decreasing(m)) {
+        for (auto &b: next_fit_bpp ? dep.next_fit(m) : dep.first_fit_decreasing(m)) {
             candidates.push_back(b);
         }
     }
@@ -857,6 +860,10 @@ solution algorithms::bin_cover_impl(bool with_drop, bool exact_scp) {
 
 solution algorithms::bin_cover_opt() {
     return bin_cover_impl(false, true);
+}
+
+solution algorithms::bin_cover_opt_next_fit() {
+    return bin_cover_impl(false, true, true);
 }
 
 solution algorithms::bin_cover_opt_drop() {

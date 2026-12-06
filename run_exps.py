@@ -38,10 +38,12 @@ DEFAULT_SAVE = 1
 # Drop-cost settings, as (min_drop_cost, max_drop_cost).
 NO_DROP = (0, 0)             # MDFP-A
 CONSTANT_DROP = (200, 200)   # MDFP-CD: every pylon has drop cost 200
-ARBITRARY_DROP = (100, 300)  # MDFP-AD: drop costs uniform in [100, 300], mean 200
+ARBITRARY_DROP = (200, 500)  # MDFP-AD: drop costs uniform in [200, 500], mean 350
 # Drop algorithms are run on every setting listed here; the others without drop costs.
 DROP_ALGORITHMS = {10, 15, 16, 17, 18, 19, 20, 21}
 DROP_SETTINGS = {'cd': CONSTANT_DROP, 'ad': ARBITRARY_DROP}
+# DOP-BIN (id 20) is presented for arbitrary drop costs, so it is run only on that setting.
+ARBITRARY_ONLY_ALGORITHMS = {20}
 
 # The ILPs (OPT, id 0, and OPT-D, id 10) are run only up to MAX_N_ILP pylons,
 # except for the (load, battery) configurations listed in MAX_N_ILP_EXCEPTIONS.
@@ -67,7 +69,10 @@ args = parser.parse_args()
 
 
 def drop_settings(algorithm):
-    return [DROP_SETTINGS[d] for d in args.drop_settings] if algorithm in DROP_ALGORITHMS else [NO_DROP]
+    if algorithm not in DROP_ALGORITHMS:
+        return [NO_DROP]
+    return [DROP_SETTINGS[d] for d in args.drop_settings
+            if d == 'ad' or algorithm not in ARBITRARY_ONLY_ALGORITHMS]
 
 
 def output_suffix(min_drop_cost, max_drop_cost):

@@ -27,7 +27,7 @@ Binary:
 - algorithms: `5,6,7,8,9` (no-drop) and `15,16,17,18,19,20` (drop)
 - no-drop algorithms run without drop costs; drop algorithms run on both drop settings:
   - constant drop cost (MDFP-CD): `min_drop_cost = max_drop_cost = 200`
-  - arbitrary drop costs (MDFP-AD): uniform in `[min_drop_cost, max_drop_cost] = [100, 300]`
+  - arbitrary drop costs (MDFP-AD): uniform in `[min_drop_cost, max_drop_cost] = [200, 500]`
 - ILPs (`0`, `10`) only for `n <= 40` with `E = 2500`, and for `n <= 20` with `E = 5000`
 
 ## Drop Costs
@@ -52,6 +52,9 @@ No-drop:
 - `8` -> `BC`
 - `9` -> `CEL`
 - `11` -> `BC-OPT` (BIN-COVER with the SCP solved to optimality by Gurobi)
+- `12` -> `BC-OPT` with NEXT-FIT instead of FIRST-FIT-DECREASING for the BPP
+
+NEXT-FIT versions, for comparisons with the same BPP algorithm as `CEL` (`9`): `1` (`EL`), `2` (`LE`), `3` (`BC`), and `12` (`BC-OPT`).
 
 Drop:
 
@@ -61,11 +64,11 @@ Drop:
 - `17` -> `LE-D`
 - `18` -> `BC-D`
 - `19` -> `CEL-D`
-- `20` -> `DOP-BIN` (greedy cover with exact s-t directed orienteering, then NEXT-FIT on the load)
+- `20` -> `DOP-BIN` (greedy cover with exact s-t directed orienteering, then NEXT-FIT on the load; run and plotted only with arbitrary drop costs)
 - `21` -> `BC-OPT-D` (BIN-COVER with the SCP solved to optimality by Gurobi)
 
 `-scp_time_limit` (seconds, default 0 = none) bounds the exact SCP of `11` and `21`; if it is reached, the best cover found is used.
-Per-mission statistics in the output CSV (average and standard deviation over all missions of all runs):
+Per-mission statistics in the output CSV. As for the number of missions, every instance gives one value (the average over its missions), and the CSV reports the average and standard deviation over the instances:
 
 - `remaining_load_avg/std`: unused load capacity `L - load(m)`
 - `remaining_energy_avg/std`: unused energy `E - energy(m)`, where the energy includes take-off, landing, flight, and drop costs

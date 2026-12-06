@@ -44,13 +44,13 @@ ALGORITHM_STYLE = {
 }
 
 # (average column, std column or None, file label, y-axis label, y-limits, y-ticks).
-# The per-mission statistics are averages over all missions of all runs; their std is the spread of
-# the individual missions, not the uncertainty of the average, so no error bars are drawn for them.
+# Every metric has one value per instance (for the per-mission statistics, the average over the
+# missions of the instance); the error bars are the standard deviation over the instances.
 METRICS = [
     ('total_flights_avg', 'total_flights_std', 'total_flights', r'\#flights', (-5, 180), list(range(0, 181, 20))),
-    ('remaining_load_avg', None, 'remaining_load', 'remaining capacity (kg)', None, None),
-    ('remaining_energy_avg', None, 'remaining_energy', 'remaining energy (kJ)', None, None),
-    ('pylons_per_mission_avg', None, 'pylons_per_mission', r'\#pylons per mission', None, None),
+    ('remaining_load_avg', 'remaining_load_std', 'remaining_load', 'remaining capacity (kg)', None, None),
+    ('remaining_energy_avg', 'remaining_energy_std', 'remaining_energy', 'remaining energy (kJ)', None, None),
+    ('pylons_per_mission_avg', 'pylons_per_mission_std', 'pylons_per_mission', r'\#pylons per mission', None, None),
 ]
 
 CM_TO_INCH = 1 / 2.54

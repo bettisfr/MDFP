@@ -10,17 +10,21 @@ parser.add_argument('--results-dir', default='results-dam', help='directory of t
 parser.add_argument('--loads', type=int, nargs='+', default=None,
                     help='loads to plot, one row each (default: every load in the results)')
 parser.add_argument('--plots-dir', default=None, help='directory of the plots (default: <results-dir>/plots)')
+parser.add_argument('--ad-range', type=float, nargs=2, default=[200, 500], metavar=('MIN', 'MAX'),
+                    help='drop-cost range of the arbitrary-drop-cost (MDFP-AD) results (default: 200 500, as in run_exps.py)')
 args = parser.parse_args()
 plots_dir = args.plots_dir or os.path.join(args.results_dir, 'plots')
 os.makedirs(plots_dir, exist_ok=True)
 
 # NF-D, EL-D, CEL-D, LE-D, BC-D, BC-OPT-D, DOP-BIN, OPT-D, in the order of the paper's legend.
 ALGORITHMS = [15, 16, 19, 17, 18, 21, 20, 10]
+# DOP-BIN is presented for arbitrary drop costs (MDFP-AD), so it is plotted only for that setting.
+ARBITRARY_ONLY = {20}
 
 # Drop-cost settings, as (min_drop_cost, max_drop_cost); one figure per setting.
 DROP_SETTINGS = {
     'cd': (200, 200),  # MDFP-CD: constant drop cost
-    'ad': (100, 300),  # MDFP-AD: drop costs uniform in [100, 300]
+    'ad': tuple(args.ad_range),  # MDFP-AD: drop costs uniform in [MIN, MAX]
 }
 
 df = load_results(args.results_dir)
@@ -32,5 +36,6 @@ for setting, (min_drop, max_drop) in DROP_SETTINGS.items():
     loads = args.loads or sorted(setting_df['drone_load'].unique().tolist())
     # Batteries as rows and loads as columns (2x<loads>).
     for metric in METRICS:
-        plot_grid(setting_df, ALGORITHMS, metric, loads,
+        algorithms = [a for a in ALGORITHMS if setting == 'ad' or a not in ARBITRARY_ONLY]
+        plot_grid(setting_df, algorithms, metric, loads,
                   os.path.join(plots_dir, f"{metric[2]}_l5_drop_{setting}_2x{len(loads)}.pdf"))

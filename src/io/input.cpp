@@ -25,6 +25,7 @@ void print_parameters(const input &par) {
             {9, "comp_e_next_load"},
             {10, "ilp_drop"},
             {11, "bin_cover_opt"},
+            {12, "bin_cover_opt_next_fit"},
             {15, "near_fit_drop"},
             {16, "e_next_load_decreasing_drop"},
             {17, "load_next_e_decreasing_drop"},

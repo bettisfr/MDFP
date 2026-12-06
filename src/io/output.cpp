@@ -19,29 +19,39 @@ void save_output(const input &par, const vector<solution> &results) {
     double running_time_avg = 0, running_time_std = 0;
     int proven_optimal_runs = 0;
 
-    // Per-mission statistics, over all missions of all runs:
-    // remaining load capacity L - load(m), remaining energy E - energy(m), and pylons served |m|.
+    // Per-mission statistics: remaining load capacity L - load(m), remaining energy E - energy(m),
+    // and pylons served |m|. As for the number of missions, every run (instance) gives one value,
+    // the average over its missions; avg and std are then taken over the runs.
     double remaining_load_avg = 0, remaining_load_std = 0;
     double remaining_energy_avg = 0, remaining_energy_std = 0;
     double pylons_per_mission_avg = 0, pylons_per_mission_std = 0;
 
+    // Over all missions of all runs.
     vector<int> total_loads;
     vector<double> total_energies;
+    // One value per run.
     vector<int> total_flights;
     vector<double> running_times;
-    vector<int> remaining_loads;
+    vector<double> remaining_loads;
     vector<double> remaining_energies;
-    vector<int> pylons_per_mission;
+    vector<double> pylons_per_mission;
 
     for (const auto &out: results) {
-        for (size_t m = 0; m < out.total_flights.size(); m++) {
+        double run_remaining_load = 0, run_remaining_energy = 0, run_pylons = 0;
+        const size_t missions = out.total_flights.size();
+        for (size_t m = 0; m < missions; m++) {
             total_loads.push_back(out.weights[m]);
             total_energies.push_back(out.energies[m]);
-            remaining_loads.push_back(par.drone_load - out.weights[m]);
-            remaining_energies.push_back(par.drone_battery - out.energies[m]);
-            pylons_per_mission.push_back(static_cast<int>(out.total_flights[m].size()));
+            run_remaining_load += par.drone_load - out.weights[m];
+            run_remaining_energy += par.drone_battery - out.energies[m];
+            run_pylons += static_cast<double>(out.total_flights[m].size());
         }
-        total_flights.push_back(static_cast<int>(out.total_flights.size()));
+        if (missions > 0) {
+            remaining_loads.push_back(run_remaining_load / missions);
+            remaining_energies.push_back(run_remaining_energy / missions);
+            pylons_per_mission.push_back(run_pylons / missions);
+        }
+        total_flights.push_back(static_cast<int>(missions));
         running_times.push_back(out.running_time);
         proven_optimal_runs += out.proven_optimal ? 1 : 0;
     }
