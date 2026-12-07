@@ -24,11 +24,11 @@ Binary:
 - `iterations = 33`
 - `energy_unit_cost = 200`
 - `max_len_road = 100`
-- algorithms: `5,6,7,8,9` (no-drop) and `15,16,17,18,19,20` (drop)
+- algorithms: `0,5,6,7,8,9,11` (no-drop) and `10,15,16,17,18,19,20,21` (drop); the NEXT-FIT versions `1,2,3,12` only with `--algorithms`
 - no-drop algorithms run without drop costs; drop algorithms run on both drop settings:
   - constant drop cost (MDFP-CD): `min_drop_cost = max_drop_cost = 200`
   - arbitrary drop costs (MDFP-AD): uniform in `[min_drop_cost, max_drop_cost] = [200, 500]`
-- ILPs (`0`, `10`) only for `n <= 40` with `E = 2500`, and for `n <= 20` with `E = 5000`
+- ILPs (`0`, `10`) only for `n <= 40` with `E = 2500`, and for `n <= 20` with `E = 5000`; OPT-D (`10`) only for `n <= 20` with `L = 20, E = 2500` and, with arbitrary drop costs, not at all for `L = 20, E = 2500` and only for `n = 20` with `L = 10, E = 2500` (too slow)
 
 ## Drop Costs
 
@@ -66,6 +66,7 @@ Drop:
 - `19` -> `CEL-D`
 - `20` -> `DOP-BIN` (greedy cover with exact s-t directed orienteering, then NEXT-FIT on the load; run and plotted only with arbitrary drop costs)
 - `21` -> `BC-OPT-D` (BIN-COVER with the SCP solved to optimality by Gurobi)
+- `13` -> `OPT-D` with an equivalent ILP in which every mission is identified by its leftmost pylon (no drone symmetry, no pair variables); same optimum as `10` on all cells where both were run, and much faster. Used only with `n = 20` where `10` is too slow: arbitrary drop costs with `L = 20, E = 2500` (see `LEFTMOST_OPT_D_CONFIGS` in `run_exps.py`)
 
 `-scp_time_limit` (seconds, default 0 = none) bounds the exact SCP of `11` and `21`; if it is reached, the best cover found is used.
 Per-mission statistics in the output CSV. As for the number of missions, every instance gives one value (the average over its missions), and the CSV reports the average and standard deviation over the instances:

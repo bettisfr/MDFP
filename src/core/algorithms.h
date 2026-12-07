@@ -48,6 +48,9 @@ public:
     solution ilp();
     solution ilp_drop();
 
+    // OPT-D with missions identified by their leftmost pylon (same optimum as ilp_drop, smaller model).
+    solution ilp_drop_leftmost();
+
     solution e_next_load();
 
     solution load_next_e();

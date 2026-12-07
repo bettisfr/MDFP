@@ -6,6 +6,8 @@
 #include <iomanip>
 #include <thread>
 #include <cstdlib>
+#include <numeric>
+#include <optional>
 
 #include "gurobi_c++.h"
 #include "orienteering.h"
@@ -42,6 +44,9 @@ solution algorithms::run_experiment(int algorithm) {
 
     if (algorithm == 10) {
         return ilp_drop();
+    }
+    if (algorithm == 13) {
+        return ilp_drop_leftmost();
     }
     if (algorithm == 11) {
         return bin_cover_opt();
@@ -355,6 +360,132 @@ solution algorithms::ilp_drop() {
         cout << e.getMessage() << endl;
     } catch (...) {
         cout << "Exception during optimization" << endl;
+    }
+
+    return sol;
+}
+
+// OPT-D with an equivalent ILP in which every mission is identified by its leftmost pylon.
+// With the pylons sorted by x, z[p][q] = 1 if pylon p is served by the mission whose leftmost pylon is q
+// (so q <= p), and z[q][q] = 1 if that mission exists. The span of the mission led by q is x_p - x_q
+// for every pylon p it serves, so the energy constraint is linear without pair variables, and missions
+// cannot be relabeled (no symmetry between drones). Pairs (p, q) that exceed the payload capacity or the
+// energy budget even on their own are not created. The optimum equals that of ilp_drop().
+solution algorithms::ilp_drop_leftmost() {
+    const vector<double> &x = dep.get_delivery_points();
+    const vector<int> &weights = dep.get_weights();
+    const vector<double> &drop = dep.get_drop_costs();
+    const int n = dep.get_num_deliveries();
+    const int drone_load = dep.get_drone_load();
+    const double alpha = dep.get_energy_unit_cost();
+    const double available_energy = dep.compute_remaining_energy();
+
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](int a, int b) { return x[a] < x[b]; });
+
+    solution sol;
+    try {
+        GRBEnv env = GRBEnv(true);
+        env.set("OutputFlag", "0");
+        env.set(GRB_IntParam_Threads, static_cast<int>(thread::hardware_concurrency()));
+        env.start();
+        GRBModel model = GRBModel(env);
+
+        // z[p][q] for q <= p, or nullopt if the pair cannot share a mission.
+        vector<vector<optional<GRBVar>>> z(n, vector<optional<GRBVar>>(n));
+        for (int q = 0; q < n; q++) {
+            const int lead = order[q];
+            if (weights[lead] > drone_load || drop[lead] > available_energy) {
+                continue;
+            }
+            z[q][q] = model.addVar(0.0, 1.0, 1.0, GRB_BINARY);
+            for (int p = q + 1; p < n; p++) {
+                const int last = order[p];
+                const double energy = alpha * (x[last] - x[lead]) + drop[lead] + drop[last];
+                if (weights[lead] + weights[last] <= drone_load && energy <= available_energy) {
+                    z[p][q] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY);
+                }
+            }
+        }
+        model.update();
+
+        // Every pylon is served by exactly one mission.
+        for (int p = 0; p < n; p++) {
+            GRBLinExpr served = 0;
+            bool any = false;
+            for (int q = 0; q <= p; q++) {
+                if (z[p][q]) {
+                    served += *z[p][q];
+                    any = true;
+                }
+            }
+            if (!any) {
+                cerr << "OPT-D (leftmost): pylon " << order[p] << " cannot be served." << endl;
+                std::exit(EXIT_FAILURE);
+            }
+            model.addConstr(served == 1);
+        }
+
+        for (int q = 0; q < n; q++) {
+            if (!z[q][q]) {
+                continue;
+            }
+            const GRBVar &open = *z[q][q];
+            GRBLinExpr load = 0, drop_energy = 0;
+            for (int p = q; p < n; p++) {
+                if (z[p][q]) {
+                    load += weights[order[p]] * *z[p][q];
+                    drop_energy += drop[order[p]] * *z[p][q];
+                }
+            }
+            model.addConstr(load <= drone_load * open);
+            for (int p = q; p < n; p++) {
+                if (!z[p][q]) {
+                    continue;
+                }
+                if (p > q) {
+                    // A pylon is served by the mission led by q only if that mission exists.
+                    model.addConstr(*z[p][q] <= open);
+                }
+                // Span up to pylon p plus the drop costs of the whole mission.
+                const double span = alpha * (x[order[p]] - x[order[q]]);
+                model.addConstr(span * *z[p][q] + drop_energy <= available_energy * open);
+            }
+        }
+
+        model.set(GRB_IntAttr_ModelSense, GRB_MINIMIZE);
+        model.optimize();
+
+        const int status = model.get(GRB_IntAttr_Status);
+        if (status != GRB_OPTIMAL) {
+            cerr << "OPT-D (leftmost): Gurobi did not certify optimality (status " << status << ")." << endl;
+            std::exit(EXIT_FAILURE);
+        }
+
+        vector<vector<int>> flights;
+        for (int q = 0; q < n; q++) {
+            if (!z[q][q] || z[q][q]->get(GRB_DoubleAttr_X) < 0.5) {
+                continue;
+            }
+            vector<int> mission;
+            for (int p = q; p < n; p++) {
+                if (z[p][q] && z[p][q]->get(GRB_DoubleAttr_X) > 0.5) {
+                    mission.push_back(order[p]);
+                }
+            }
+            flights.push_back(mission);
+        }
+
+        for (const auto &m : flights) {
+            sol.weights.push_back(dep.compute_load(m));
+            sol.energies.push_back(dep.compute_energy_cost(m));
+        }
+        sol.total_flights = flights;
+        sol.proven_optimal = true;
+    } catch (GRBException &e) {
+        cout << "Error code = " << e.getErrorCode() << endl;
+        cout << e.getMessage() << endl;
     }
 
     return sol;

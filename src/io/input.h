@@ -43,6 +43,7 @@ struct input {
     // comp_e_next_load_drop - 19 (stub)
     // bin_cover_opt - 11 (BIN-COVER with exact SCP)
     // bin_cover_opt_next_fit - 12 (BIN-COVER with exact SCP and NEXT-FIT for the BPP)
+    // ilp_drop_leftmost - 13 (OPT-D with missions identified by their leftmost pylon)
     // dop_bin - 20
     // bin_cover_opt_drop - 21 (BIN-COVER with exact SCP, drop costs)
     int algorithm = 1;

@@ -17,7 +17,8 @@ plots_dir = args.plots_dir or os.path.join(args.results_dir, 'plots')
 os.makedirs(plots_dir, exist_ok=True)
 
 # NF-D, EL-D, CEL-D, LE-D, BC-D, BC-OPT-D, DOP-BIN, OPT-D, in the order of the paper's legend.
-ALGORITHMS = [15, 16, 19, 17, 18, 21, 20, 10]
+# OPT-D is 10, or 13 (same optimum, leftmost-pylon ILP) in the configurations where 10 is too slow.
+ALGORITHMS = [15, 16, 19, 17, 18, 21, 20, 10, 13]
 # DOP-BIN is presented for arbitrary drop costs (MDFP-AD), so it is plotted only for that setting.
 ARBITRARY_ONLY = {20}
 

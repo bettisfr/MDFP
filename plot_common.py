@@ -41,6 +41,8 @@ ALGORITHM_STYLE = {
     21: ('BC-OPT-D', VIOLET, 'p', False, '-'),
     20: ('DOP-BIN', PLUM, 'x', False, '-'),
     10: ('OPT-D', BLACK, 'o', True, '--'),
+    # Same optimum as 10, computed with the leftmost-pylon ILP where 10 is too slow.
+    13: ('OPT-D', BLACK, 'o', True, '--'),
 }
 
 # (average column, std column or None, file label, y-axis label, y-limits, y-ticks).
