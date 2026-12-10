@@ -56,6 +56,15 @@ METRICS = [
 ]
 
 CM_TO_INCH = 1 / 2.54
+# Font sizes, in pt.
+TICK_FONT_SIZE = 9
+TITLE_FONT_SIZE = 10
+AXIS_LABEL_FONT_SIZE = 11
+LEGEND_FONT_SIZE = 12
+# The legend is on one row; its font is reduced down to this size if needed to fit over the panels.
+MIN_LEGEND_FONT_SIZE = 9
+# Space above the panels for the legend, in inches.
+LEGEND_HEIGHT = 0.42
 PANEL_WIDTH = 7 * CM_TO_INCH
 PANEL_HEIGHT = 5 * CM_TO_INCH
 
@@ -70,8 +79,8 @@ plt.rcParams.update({
     'axes.unicode_minus': False,
     'axes.linewidth': 0.5,
     'axes.edgecolor': 'black',
-    'xtick.labelsize': 7,
-    'ytick.labelsize': 7,
+    'xtick.labelsize': TICK_FONT_SIZE,
+    'ytick.labelsize': TICK_FONT_SIZE,
     'xtick.direction': 'in',
     'ytick.direction': 'in',
     'xtick.top': True,
@@ -121,11 +130,11 @@ def plot_grid(df, algorithms, metric, loads, filename, loads_as_rows=False):
                 ax.errorbar(data['num_deliveries'], data[metric_avg],
                             yerr=data[metric_std] if metric_std else None,
                             label=label, color=color, linestyle=linestyle, linewidth=0.8,
-                            marker=marker, markersize=6 if marker.startswith('$') else 4,
+                            marker=marker, markersize=7 if marker.startswith('$') else 5,
                             markerfacecolor=color if filled else 'white', markeredgecolor=color,
                             markeredgewidth=0.8, elinewidth=0.6, capsize=2, capthick=0.6)
 
-            ax.set_title(f'$L = {load},\\;E = {battery}$', fontsize=8, pad=3)
+            ax.set_title(f'$L = {load},\\;E = {battery}$', fontsize=TITLE_FONT_SIZE, pad=3)
             ax.set_xlim(10, 210)
             ax.set_xticks(NUM_DELIVERIES_VEC)
             if y_lim:
@@ -137,18 +146,27 @@ def plot_grid(df, algorithms, metric, loads, filename, loads_as_rows=False):
             ax.grid(True, which='major', linestyle=':', linewidth=0.5, color='0.5')
             ax.set_axisbelow(True)
             if r == rows - 1:
-                ax.set_xlabel(label_text(r'\#pylons'), fontsize=9, fontfamily='cmb10')
+                ax.set_xlabel(label_text(r'\#pylons'), fontsize=AXIS_LABEL_FONT_SIZE, fontfamily='cmb10')
             if c == 0:
-                ax.set_ylabel(label_text(y_label), fontsize=9, fontfamily='cmb10')
+                ax.set_ylabel(label_text(y_label), fontsize=AXIS_LABEL_FONT_SIZE, fontfamily='cmb10')
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    # On one row as in the paper (legend columns=-1), or two rows if many algorithms share two columns of panels.
-    legend_cols = len(handles) if len(handles) <= 7 or cols >= 3 else (len(handles) + 1) // 2
-    legend_rows = (len(handles) + legend_cols - 1) // legend_cols
-    fig.legend(handles, labels, loc='upper center', ncol=legend_cols, frameon=True, fancybox=False,
-               edgecolor='black', framealpha=1, prop={'family': 'cmtt10', 'size': 8},
-               handlelength=2.2, columnspacing=1.2, borderpad=0.4)
-    fig.tight_layout(rect=[0, 0, 1, 1 - (0.08 + 0.2 * legend_rows) / fig.get_figheight()], w_pad=0.3, h_pad=0.6)
+    # Lay out the panels first, leaving room at the top for a legend of one row.
+    fig.tight_layout(rect=[0, 0, 1, 1 - LEGEND_HEIGHT / fig.get_figheight()], w_pad=0.3, h_pad=0.6)
+    # Legend on one row, centered over the panels (not over the whole figure, which also contains the
+    # y-axis label), with the largest font size that keeps it within the width of the panels.
+    left, right = axes[0, 0].get_position().x0, axes[0, -1].get_position().x1
+    for size in range(LEGEND_FONT_SIZE, MIN_LEGEND_FONT_SIZE - 1, -1):
+        legend = fig.legend(handles, labels, loc='upper center', ncol=len(handles),
+                            bbox_to_anchor=((left + right) / 2, 1 - 0.04 / fig.get_figheight()),
+                            bbox_transform=fig.transFigure, frameon=True, fancybox=False,
+                            edgecolor='black', framealpha=1, prop={'family': 'cmtt10', 'size': size},
+                            markerscale=1.3, handlelength=2.0, columnspacing=1.0, borderpad=0.45)
+        fig.canvas.draw()
+        legend_width = legend.get_window_extent().width / (fig.dpi * fig.get_figwidth())
+        if legend_width <= right - left or size == MIN_LEGEND_FONT_SIZE:
+            break
+        legend.remove()
     fig.savefig(filename)
     plt.close(fig)
     print(f"Plot saved to {filename}")
