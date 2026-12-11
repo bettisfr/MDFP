@@ -105,6 +105,17 @@ and save the plots in `--plots-dir` (default `<results-dir>/plots`), with one ro
 - `total_flights_l5_drop_cd_<rows>x<cols>.pdf` (constant drop cost)
 - `total_flights_l5_drop_ad_<rows>x<cols>.pdf` (arbitrary drop costs; skipped if there are no results)
 
+## NEXT-FIT Comparison (reply to R2.45)
+
+```bash
+python3 run_exps.py --algorithms 1 2 3 12 --output-dir results-nextfit --skip-existing
+python3 run_plots_next_fit.py
+```
+
+Runs the NEXT-FIT versions of EL, LE, BC, and BC-OPT on the no-drop grid (same seeds as `results-dam`) and plots them
+with NF and CEL from `results-dam` in `results-nextfit/plots/total_flights_l5_no_drop_next_fit.pdf`
+(`--results-dir`, `--next-fit-dir`, `--loads`, `--output` to change the defaults).
+
 ## Generate LaTeX CSV
 
 ```bash
