@@ -14,7 +14,7 @@ The code covers three variants with arbitrary package loads:
 
 - CMake 3.23 or later and a C++17 compiler
 - [Gurobi](https://www.gurobi.com/) with a valid license, and `GUROBI_HOME` set (the results were obtained with version 12.0.0)
-- Python 3 with `pandas` and `matplotlib`, for the plots and tables
+- Python 3 with the packages in `requirements.txt` (`pip install -r requirements.txt`), for the scripts
 
 ## Build
 
@@ -57,20 +57,26 @@ Parameters can also be read from a file in `input/`: `--file test_cost` loads `i
 The results are already included, so the plots and the table can be generated without running the experiments again.
 
 ```bash
-# Main experiments (add --skip-existing to resume an interrupted run)
-python3 run_exps.py --output-dir results-dam
-
-# Plots, saved in results-dam/plots
-python3 run_plots_no_drop.py
-python3 run_plots_drop.py
+# All the plots, saved in results-dam/plots and results-nextfit/plots
+python3 scripts/make_plots.py
 
 # LaTeX table of the per-mission statistics
-python3 run_drop_stats_table.py
+python3 scripts/make_table.py
+```
+
+`make_plots.py --only` generates only some of the figures: `no-drop`, `cd`, `ad`, or `next-fit`.
+
+To run the experiments again (add `--skip-existing` to resume an interrupted run):
+
+```bash
+# Main experiments
+python3 scripts/run_experiments.py --output-dir results-dam
 
 # Comparison with NEXT-FIT in all algorithms
-python3 run_exps.py --algorithms 1 2 3 12 --output-dir results-nextfit
-python3 run_plots_next_fit.py
+python3 scripts/run_experiments.py --algorithms 1 2 3 12 --output-dir results-nextfit
 ```
+
+All commands are run from the root of the repository.
 
 Each configuration is evaluated on 33 random instances, shared by all algorithms:
 
@@ -99,8 +105,8 @@ Each CSV file reports averages and standard deviations over the instances. File 
 
 - `src/`: C++ source code
 - `input/`: example configuration files
-- `run_*.py`, `plot_common.py`: scripts for experiments, plots, and tables
-- `results-dam/`: results of the main experiments
+- `scripts/`: Python scripts for the experiments, the plots, and the table
+- `results-dam/`: results of the main experiments (`all.csv` collects all of them)
 - `results-nextfit/`: results of the NEXT-FIT comparison
 
 ## Citation
