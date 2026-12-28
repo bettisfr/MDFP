@@ -143,5 +143,6 @@ and number of served pylons per mission of NF, EL, CEL, LE, and BC, without drop
 - `src/io/output.cpp`: CSV schema/export
 - `run_exps.py`: batch experiment driver
 - `run_plots_no_drop.py`, `run_plots_drop.py`: plotting scripts (number of drones, remaining capacity, remaining energy, and pylons per mission)
-- `plot_common.py`: loading of the results and plot style shared by the plotting scripts (that of the paper's pgfplots figures)
+- `plot_common.py`: loading of the results and plot style shared by the plotting scripts
+- `run_drop_stats_table.py`: prints the LaTeX table of the per-mission statistics without, with constant, and with arbitrary drop costs (from `results-dam/all.csv`, `--n 200` by default)
 - `run_latex_csv.py`: LaTeX CSV conversion

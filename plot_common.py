@@ -9,8 +9,9 @@ from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
 # Shared loading and styling of the plots, following the pgfplots figures of the paper
-# (groupplots of width 7cm and height 5cm, dotted grid, \texttt legend on one row above the plots,
-# Computer Modern fonts, one color and mark per algorithm).
+# (\texttt legend on one row above the plots, Computer Modern
+# fonts, one color and mark per algorithm), in a light style: no frames, horizontal grid only, small
+# marks, faint error bars, and one label per axis for the whole figure.
 
 NUM_DELIVERIES_VEC = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
 DRONE_BATTERY_VEC = [2500, 5000]
@@ -23,18 +24,17 @@ GREEN, VIOLET, PLUM, BLACK = '#008300', '#4a3aa7', '#9c2f6b', '#000000'
 
 # Algorithm id -> (label, color, matplotlib marker, filled, line style).
 # Every drop-cost algorithm has the style of its counterpart without drop costs.
-# The marks follow the paper: square, oplus, triangle, o, diamond, and * (filled circle) for OPT;
-# BC-OPT and DOP-BIN, which are not in the paper figures, get a pentagon and a cross.
+# Every algorithm has its own mark, hollow except for OPT (filled circle).
 ALGORITHM_STYLE = {
     5: ('NF', BLUE, 's', False, '-'),
-    6: ('EL', RED, r'$\oplus$', False, '-'),
+    6: ('EL', RED, 'v', False, '-'),
     9: ('CEL', AQUA, '^', False, '-'),
     7: ('LE', YELLOW, 'o', False, '-'),
     8: ('BC', GREEN, 'D', False, '-'),
     11: ('BC-OPT', VIOLET, 'p', False, '-'),
     0: ('OPT', BLACK, 'o', True, '--'),
     15: ('NF-D', BLUE, 's', False, '-'),
-    16: ('EL-D', RED, r'$\oplus$', False, '-'),
+    16: ('EL-D', RED, 'v', False, '-'),
     19: ('CEL-D', AQUA, '^', False, '-'),
     17: ('LE-D', YELLOW, 'o', False, '-'),
     18: ('BC-D', GREEN, 'D', False, '-'),
@@ -49,7 +49,7 @@ ALGORITHM_STYLE = {
 # Every metric has one value per instance (for the per-mission statistics, the average over the
 # missions of the instance); the error bars are the standard deviation over the instances.
 METRICS = [
-    ('total_flights_avg', 'total_flights_std', 'total_flights', r'\#flights', (-5, 180), list(range(0, 181, 20))),
+    ('total_flights_avg', 'total_flights_std', 'total_flights', r'\#missions', (0, 180), list(range(0, 181, 40))),
     ('remaining_load_avg', 'remaining_load_std', 'remaining_load', 'remaining capacity (kg)', None, None),
     ('remaining_energy_avg', 'remaining_energy_std', 'remaining_energy', 'remaining energy (kJ)', None, None),
     ('pylons_per_mission_avg', 'pylons_per_mission_std', 'pylons_per_mission', r'\#pylons per mission', None, None),
@@ -57,16 +57,22 @@ METRICS = [
 
 CM_TO_INCH = 1 / 2.54
 # Font sizes, in pt.
-TICK_FONT_SIZE = 9
-TITLE_FONT_SIZE = 10
-AXIS_LABEL_FONT_SIZE = 11
-LEGEND_FONT_SIZE = 12
+TICK_FONT_SIZE = 8
+TITLE_FONT_SIZE = 9
+AXIS_LABEL_FONT_SIZE = 9.5
+LEGEND_FONT_SIZE = 9
 # The legend is on one row; its font is reduced down to this size if needed to fit over the panels.
-MIN_LEGEND_FONT_SIZE = 9
+MIN_LEGEND_FONT_SIZE = 7
 # Space above the panels for the legend, in inches.
-LEGEND_HEIGHT = 0.42
-PANEL_WIDTH = 7 * CM_TO_INCH
-PANEL_HEIGHT = 5 * CM_TO_INCH
+LEGEND_HEIGHT = 0.30
+# Space on the left and at the bottom for the shared axis labels, in inches.
+AXIS_LABEL_SPACE = 0.17
+# Neutral grays of the axes and of the grid.
+AXIS_COLOR, GRID_COLOR = '0.45', '0.88'
+# Opacity of the error bars, so that they do not hide the curves.
+ERROR_BAR_ALPHA = 0.45
+PANEL_WIDTH = 5.2 * CM_TO_INCH
+PANEL_HEIGHT = 4.0 * CM_TO_INCH
 
 # fontTools warns about the timestamps of the embedded Computer Modern fonts; the warnings are harmless.
 logging.getLogger('fontTools').setLevel(logging.ERROR)
@@ -78,13 +84,19 @@ plt.rcParams.update({
     'axes.formatter.use_mathtext': True,
     'axes.unicode_minus': False,
     'axes.linewidth': 0.5,
-    'axes.edgecolor': 'black',
+    'axes.edgecolor': AXIS_COLOR,
+    'axes.spines.top': False,
+    'axes.spines.right': False,
+    'xtick.color': AXIS_COLOR,
+    'ytick.color': AXIS_COLOR,
+    'xtick.labelcolor': 'black',
+    'ytick.labelcolor': 'black',
     'xtick.labelsize': TICK_FONT_SIZE,
     'ytick.labelsize': TICK_FONT_SIZE,
-    'xtick.direction': 'in',
-    'ytick.direction': 'in',
-    'xtick.top': True,
-    'ytick.right': True,
+    'xtick.direction': 'out',
+    'ytick.direction': 'out',
+    'xtick.major.size': 2.5,
+    'ytick.major.size': 0,
     'xtick.major.width': 0.5,
     'ytick.major.width': 0.5,
     'pdf.fonttype': 42,
@@ -102,7 +114,7 @@ def load_results(results_dir):
 
 
 def label_text(text):
-    """Axis label in bold Computer Modern, as \\bfseries in the paper; '\\#' is printed as '#'."""
+    """Axis label; '\\#' is printed as '#'."""
     return text.replace(r'\#', '#')
 
 
@@ -127,41 +139,55 @@ def plot_grid(df, algorithms, metric, loads, filename, loads_as_rows=False):
                 if data.empty:
                     continue
                 label, color, marker, filled, linestyle = ALGORITHM_STYLE[algorithm]
-                ax.errorbar(data['num_deliveries'], data[metric_avg],
+                line, _, bars = ax.errorbar(data['num_deliveries'], data[metric_avg],
                             yerr=data[metric_std] if metric_std else None,
                             label=label, color=color, linestyle=linestyle, linewidth=0.8,
-                            marker=marker, markersize=7 if marker.startswith('$') else 5,
+                            marker=marker, markersize=3.3,
                             markerfacecolor=color if filled else 'white', markeredgecolor=color,
-                            markeredgewidth=0.8, elinewidth=0.6, capsize=2, capthick=0.6)
+                            markeredgewidth=0.7, elinewidth=0.6, capsize=0,
+                            zorder=4 if filled else 3)
+                # The marks close to zero are drawn in full, over the x-axis.
+                line.set_clip_on(False)
+                for bar in bars:
+                    bar.set_alpha(ERROR_BAR_ALPHA)
 
             ax.set_title(f'$L = {load},\\;E = {battery}$', fontsize=TITLE_FONT_SIZE, pad=3)
             ax.set_xlim(10, 210)
-            ax.set_xticks(NUM_DELIVERIES_VEC)
+            ax.set_xticks(NUM_DELIVERIES_VEC[1::2])
             if y_lim:
                 ax.set_ylim(*y_lim)
             if y_ticks:
                 ax.set_yticks(y_ticks)
             else:
-                ax.yaxis.set_major_locator(MaxNLocator(nbins=6))
-            ax.grid(True, which='major', linestyle=':', linewidth=0.5, color='0.5')
+                ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+            ax.grid(True, which='major', axis='y', linestyle='-', linewidth=0.5, color=GRID_COLOR)
             ax.set_axisbelow(True)
-            if r == rows - 1:
-                ax.set_xlabel(label_text(r'\#pylons'), fontsize=AXIS_LABEL_FONT_SIZE, fontfamily='cmb10')
-            if c == 0:
-                ax.set_ylabel(label_text(y_label), fontsize=AXIS_LABEL_FONT_SIZE, fontfamily='cmb10')
+
+    # Every y-axis starts at zero (the scale is shared by all the panels).
+    axes[0, 0].set_ylim(bottom=0)
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    # Lay out the panels first, leaving room at the top for a legend of one row.
-    fig.tight_layout(rect=[0, 0, 1, 1 - LEGEND_HEIGHT / fig.get_figheight()], w_pad=0.3, h_pad=0.6)
+    # The legend shows line and mark only, without the error bars.
+    handles = [h[0] for h in handles]
+    # Lay out the panels first, leaving room at the top for a legend of one row, and at the left and
+    # at the bottom for the axis labels.
+    width, height = fig.get_figwidth(), fig.get_figheight()
+    fig.tight_layout(rect=[AXIS_LABEL_SPACE / width, AXIS_LABEL_SPACE / height, 1, 1 - LEGEND_HEIGHT / height],
+                     w_pad=0.7, h_pad=0.6)
+    # One label per axis, shared by all the panels and centered over them.
+    first, last = axes[0, 0].get_position(), axes[-1, -1].get_position()
+    fig.text((first.x0 + last.x1) / 2, 0.05 / height, label_text(r'\#pylons'),
+             ha='center', va='bottom', fontsize=AXIS_LABEL_FONT_SIZE)
+    fig.text(0.05 / width, (first.y1 + last.y0) / 2, label_text(y_label),
+             ha='left', va='center', rotation=90, fontsize=AXIS_LABEL_FONT_SIZE)
     # Legend on one row, centered over the panels (not over the whole figure, which also contains the
     # y-axis label), with the largest font size that keeps it within the width of the panels.
     left, right = axes[0, 0].get_position().x0, axes[0, -1].get_position().x1
     for size in range(LEGEND_FONT_SIZE, MIN_LEGEND_FONT_SIZE - 1, -1):
         legend = fig.legend(handles, labels, loc='upper center', ncol=len(handles),
                             bbox_to_anchor=((left + right) / 2, 1 - 0.04 / fig.get_figheight()),
-                            bbox_transform=fig.transFigure, frameon=True, fancybox=False,
-                            edgecolor='black', framealpha=1, prop={'family': 'cmtt10', 'size': size},
-                            markerscale=1.3, handlelength=2.0, columnspacing=1.0, borderpad=0.45)
+                            bbox_transform=fig.transFigure, frameon=False, prop={'family': 'cmtt10', 'size': size},
+                            markerscale=1.2, handlelength=1.8, columnspacing=1.1, borderpad=0.1)
         fig.canvas.draw()
         legend_width = legend.get_window_extent().width / (fig.dpi * fig.get_figwidth())
         if legend_width <= right - left or size == MIN_LEGEND_FONT_SIZE:
