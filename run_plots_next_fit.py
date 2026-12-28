@@ -7,7 +7,7 @@ import plot_common as pc
 
 # Number of missions without drop costs (MDFP-A) when every algorithm uses NEXT-FIT for the BPP:
 # NF (5) and CEL (9) as in the paper, and the NEXT-FIT versions of EL (1), LE (2), BC (3), and BC-OPT (12).
-# Used in the reply to the reviewers (R2.45) to compare EL and CEL with the same BPP algorithm.
+# Used to compare EL and CEL with the same BPP algorithm.
 
 parser = argparse.ArgumentParser(description='Plot the algorithms without drop costs, all with NEXT-FIT.')
 parser.add_argument('--results-dir', default='results-dam', help='directory of the out_*.csv files of NF and CEL')

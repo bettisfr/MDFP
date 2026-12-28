@@ -1,6 +1,20 @@
-# CEE Project Quick Guide
+# MDFP: Minimum Drone Flights Problem
 
-This repository contains the C++ implementation and experiment scripts for drone mission minimization with load/energy constraints, including drop-cost variants.
+C++ implementation, experiment scripts, and results for the **Minimum Drone Flights Problem (MDFP)**: a truck travels along a road parallel to a power line and deploys drones that deliver equipment to the pylons. The goal is to serve all pylons with the minimum number of drone missions, subject to payload and energy budgets.
+
+The code covers three variants with arbitrary package loads:
+
+| Variant | Drop energy cost |
+|---|---|
+| MDFP-A | none |
+| MDFP-CD | the same for every pylon |
+| MDFP-AD | different for each pylon |
+
+## Requirements
+
+- CMake 3.23 or later and a C++17 compiler
+- [Gurobi](https://www.gurobi.com/) with a valid license, and `GUROBI_HOME` set (the results were obtained with version 12.0.0)
+- Python 3 with `pandas` and `matplotlib`, for the plots and tables
 
 ## Build
 
@@ -9,140 +23,105 @@ cmake -S . -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build cmake-build-release -j
 ```
 
-Binary:
+## Quick Start
 
-- `cmake-build-release/drone_mission_optimizer`
-
-## Current Experiment Setup
-
-`run_exps.py` currently runs:
-
-- `n = {20, 40, ..., 200}`
-- `max_weight = 5`
-- `drone_load = {5, 10}`
-- `drone_battery = {2500, 5000}`
-- `iterations = 33`
-- `energy_unit_cost = 200`
-- `max_len_road = 100`
-- algorithms: `0,5,6,7,8,9,11` (no-drop) and `10,15,16,17,18,19,20,21` (drop); the NEXT-FIT versions `1,2,3,12` only with `--algorithms`
-- no-drop algorithms run without drop costs; drop algorithms run on both drop settings:
-  - constant drop cost (MDFP-CD): `min_drop_cost = max_drop_cost = 200`
-  - arbitrary drop costs (MDFP-AD): uniform in `[min_drop_cost, max_drop_cost] = [200, 500]`
-- ILPs (`0`, `10`) only for `n <= 40` with `E = 2500`, and for `n <= 20` with `E = 5000`; OPT-D (`10`) only for `n <= 20` with `L = 20, E = 2500` and, with arbitrary drop costs, not at all for `L = 20, E = 2500` and only for `n = 20` with `L = 10, E = 2500` (too slow)
-
-## Drop Costs
-
-Each pylon gets a drop cost drawn from `[min_drop_cost, max_drop_cost]`:
-
-- `max_drop_cost = 0`: no drop cost (MDFP-A)
-- `min_drop_cost = max_drop_cost > 0`: constant drop cost (MDFP-CD)
-- `min_drop_cost < max_drop_cost`: uniform drop costs (MDFP-AD)
-
-Drop costs are drawn from their own random stream, so for the same seed all three settings have the same pylon positions and loads.
-Output files end with `.csv`, `_cd.csv`, or `_ad.csv`, respectively.
-
-## Algorithm IDs
-
-No-drop:
-
-- `0` -> `OPT` (ILP)
-- `5` -> `NF`
-- `6` -> `EL`
-- `7` -> `LE`
-- `8` -> `BC`
-- `9` -> `CEL`
-- `11` -> `BC-OPT` (BIN-COVER with the SCP solved to optimality by Gurobi)
-- `12` -> `BC-OPT` with NEXT-FIT instead of FIRST-FIT-DECREASING for the BPP
-
-NEXT-FIT versions, for comparisons with the same BPP algorithm as `CEL` (`9`): `1` (`EL`), `2` (`LE`), `3` (`BC`), and `12` (`BC-OPT`).
-
-Drop:
-
-- `10` -> `OPT-D` (ILP drop)
-- `15` -> `NF-D`
-- `16` -> `EL-D`
-- `17` -> `LE-D`
-- `18` -> `BC-D`
-- `19` -> `CEL-D`
-- `20` -> `DOP-BIN` (greedy cover with exact s-t directed orienteering, then NEXT-FIT on the load; run and plotted only with arbitrary drop costs)
-- `21` -> `BC-OPT-D` (BIN-COVER with the SCP solved to optimality by Gurobi)
-- `13` -> `OPT-D` with an equivalent ILP in which every mission is identified by its leftmost pylon (no drone symmetry, no pair variables); same optimum as `10` on all cells where both were run, and much faster. Used only with `n = 20` where `10` is too slow: arbitrary drop costs with `L = 20, E = 2500` (see `LEFTMOST_OPT_D_CONFIGS` in `run_exps.py`)
-
-`-scp_time_limit` (seconds, default 0 = none) bounds the exact SCP of `11` and `21`; if it is reached, the best cover found is used.
-Per-mission statistics in the output CSV. As for the number of missions, every instance gives one value (the average over its missions), and the CSV reports the average and standard deviation over the instances:
-
-- `remaining_load_avg/std`: unused load capacity `L - load(m)`
-- `remaining_energy_avg/std`: unused energy `E - energy(m)`, where the energy includes take-off, landing, flight, and drop costs
-- `pylons_per_mission_avg/std`: number of pylons served `|m|`
-
-The output CSV also reports `running_time_avg`/`running_time_std` (seconds) and `proven_optimal_runs`, the number of runs in which the ILP (`0`, `10`) or the exact SCP (`11`, `21`) proved optimality.
-
-Note: choose the algorithms to run with `ALGORITHMS` in `run_exps.py`.
-
-## Run Experiments
+Run NEAR-FIT on one random instance with 20 pylons and print the missions:
 
 ```bash
-python3 run_exps.py --drop-settings cd --output-dir results-dam --skip-existing
+./cmake-build-release/drone_mission_optimizer --params -algorithm 5 -num_deliveries 20 \
+  -max_weight 5 -drone_load 10 -drone_battery 2500 -energy_unit_cost 200 \
+  -height 0.05 -distance 1 -max_len_road 100 -deliveries_starting_point 0.5 -error 10 \
+  -iterations 1 -seed 1 -min_drop_cost 0 -max_drop_cost 0 -log 1 -save 0
 ```
 
-Options: `--algorithms` (ids, default all), `--drop-settings` (`cd`, `ad`; default both), `--loads` (default `5 10 20`),
-`--output-dir` (default `results-dam`), and `--skip-existing` to resume an interrupted grid.
-Every `(n, E, L)` configuration has its own seed, shared by all algorithms and drop settings.
-Loads are grouped in blocks (`DRONE_LOAD_BLOCKS`); adding a block does not change the seeds of the earlier ones.
+Parameters can also be read from a file in `input/`: `--file test_cost` loads `input/test_cost.cfg`.
 
-## Generate Plots
+## Algorithms
+
+| Algorithm | ID without drop costs | ID with drop costs |
+|---|---|---|
+| OPT / OPT-D (ILP) | 0 | 10, 13 |
+| NEAR-FIT (NF) | 5 | 15 |
+| E-NEXT-LOAD (EL) | 6 | 16 |
+| COMP-E-NEXT-LOAD (CEL) | 9 | 19 |
+| LOAD-NEXT-E (LE) | 7 | 17 |
+| BIN-COVER (BC), greedy set cover | 8 | 18 |
+| BIN-COVER (BC-OPT), exact set cover | 11 | 21 |
+| DOP-BIN | - | 20 |
+
+- IDs 10 and 13 are two equivalent ILP formulations. ID 13 identifies each mission by its leftmost pylon and is much faster; it is used only where ID 10 is too slow.
+- EL, LE, BC, and BC-OPT use FIRST-FIT-DECREASING for bin packing. IDs 1, 2, 3, and 12 are the same algorithms with NEXT-FIT, without drop costs.
+
+## Reproducing the Experiments
+
+The results are already included, so the plots and the table can be generated without running the experiments again.
 
 ```bash
+# Main experiments (add --skip-existing to resume an interrupted run)
+python3 run_exps.py --output-dir results-dam
+
+# Plots, saved in results-dam/plots
 python3 run_plots_no_drop.py
 python3 run_plots_drop.py
-```
 
-Both scripts read the `out_*.csv` files of `--results-dir` (default `results-dam`), write `all.csv` there,
-and save the plots in `--plots-dir` (default `<results-dir>/plots`), with one row per battery and one column per load.
-`--loads` restricts the rows to some loads (default: every load in the results), e.g. `--loads 5 10`:
+# LaTeX table of the per-mission statistics
+python3 run_drop_stats_table.py
 
-- `total_flights_l5_no_drop_<rows>x<cols>.pdf`
-- `total_flights_l5_drop_cd_<rows>x<cols>.pdf` (constant drop cost)
-- `total_flights_l5_drop_ad_<rows>x<cols>.pdf` (arbitrary drop costs; skipped if there are no results)
-
-## NEXT-FIT Comparison (reply to R2.45)
-
-```bash
-python3 run_exps.py --algorithms 1 2 3 12 --output-dir results-nextfit --skip-existing
+# Comparison with NEXT-FIT in all algorithms
+python3 run_exps.py --algorithms 1 2 3 12 --output-dir results-nextfit
 python3 run_plots_next_fit.py
 ```
 
-Runs the NEXT-FIT versions of EL, LE, BC, and BC-OPT on the no-drop grid (same seeds as `results-dam`) and plots them
-with NF and CEL from `results-dam` in `results-nextfit/plots/total_flights_l5_no_drop_next_fit.pdf`
-(`--results-dir`, `--next-fit-dir`, `--loads`, `--output` to change the defaults).
+Each configuration is evaluated on 33 random instances, shared by all algorithms:
 
-## Generate LaTeX CSV
+| Parameter | Values |
+|---|---|
+| Number of pylons | 20, 40, ..., 200 |
+| Payload capacity (kg) | 5, 10, 20 |
+| Energy budget (kJ) | 2500, 5000 |
+| Package loads (kg) | uniform integers in 1-5 |
+| Constant drop cost (kJ) | 200 |
+| Arbitrary drop costs (kJ) | uniform in [200, 500] |
 
-```bash
-python3 run_latex_csv.py
+The ILPs are run only on small instances (20 or 40 pylons, depending on the configuration). For the algorithms that use Gurobi, a new run may return a different solution with the same number of missions, so the energy and load statistics can differ slightly.
+
+## Output
+
+Each CSV file reports averages and standard deviations over the instances. File names end with `_cd` or `_ad` for constant and arbitrary drop costs. The main columns are:
+
+- `total_flights`: number of missions
+- `remaining_load`, `remaining_energy`: unused payload capacity and energy per mission
+- `pylons_per_mission`: pylons served per mission
+- `running_time`: running time in seconds
+- `proven_optimal_runs`: runs that Gurobi solved to proven optimality
+
+## Repository Structure
+
+- `src/`: C++ source code
+- `input/`: example configuration files
+- `run_*.py`, `plot_common.py`: scripts for experiments, plots, and tables
+- `results-dam/`: results of the main experiments
+- `results-nextfit/`: results of the NEXT-FIT comparison
+
+## Citation
+
+The problem was introduced in:
+
+```bibtex
+@inproceedings{bettiPowerline2025,
+  author    = {Francesco Betti Sorbelli and Sajjad Ghobadi and Lorenzo Palazzetti and Cristina M. Pinotti},
+  title     = {Optimizing the Number of Drones for Aerial Power-Line Maintenance},
+  booktitle = {Algorithmics of Wireless Networks (ALGOWIN 2025)},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {46--60},
+  publisher = {Springer},
+  year      = {2025},
+  doi       = {10.1007/978-3-032-09120-8_4}
+}
 ```
 
-This creates per-(algorithm, load, battery, drop setting) CSV files (suffix `_cd` or `_ad` for drop costs) in `--latex-dir`
-(default `<results-dir>/latex_csv`), directly from the `out_*.csv` files of `--results-dir` (default `results-dam`).
+An extended journal version, which includes drop costs and the experiments in this repository, is under review.
 
-## Per-Mission Statistics Table
+## License
 
-```bash
-python3 run_mission_stats.py --n 200
-```
-
-Writes `<results-dir>/mission_stats_n<n>.tex`: a LaTeX table with the average remaining payload capacity, remaining energy,
-and number of served pylons per mission of NF, EL, CEL, LE, and BC, without drop costs and with the constant drop cost.
-
-## Main Files
-
-- `src/core/algorithms.cpp`: algorithm implementations + dispatcher
-- `src/core/set_cover.cpp`: exact Set Cover Problem with Gurobi (used by BC-OPT)
-- `src/core/orienteering.cpp`: exact s-t directed orienteering on the MDFP-AD graph (used by DOP-BIN)
-- `src/io/input.cpp`: CLI parsing + algorithm labels
-- `src/io/output.cpp`: CSV schema/export
-- `run_exps.py`: batch experiment driver
-- `run_plots_no_drop.py`, `run_plots_drop.py`: plotting scripts (number of drones, remaining capacity, remaining energy, and pylons per mission)
-- `plot_common.py`: loading of the results and plot style shared by the plotting scripts
-- `run_drop_stats_table.py`: prints the LaTeX table of the per-mission statistics without, with constant, and with arbitrary drop costs (from `results-dam/all.csv`, `--n 200` by default)
-- `run_latex_csv.py`: LaTeX CSV conversion
+Released under the [MIT License](LICENSE).
