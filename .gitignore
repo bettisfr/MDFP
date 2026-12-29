@@ -5,6 +5,4 @@ cmake-*
 build
 src/.DS_Store
 
-CLAUDE.md
 __pycache__/
-.codex-project-id
